@@ -4,9 +4,9 @@ How the desk's channel values reach the fixtures. Two routes exist, and a scene 
 
 ## Route one: a video grid
 
-A frame of video encodes channel values as coloured cells. The package decodes the frame on the GPU, and the fixtures read the result. This is the original VRSL route. It exists because a video frame was once the only way to get DMX into a world.
+A frame of video encodes channel values as coloured cells, the package decodes the frame on the GPU, and the fixtures read the result. This is the original VRSL route, and it exists because a video frame was once the only way to get DMX into a world.
 
-Anything that ends up as a texture will feed it. A screen-capture sender in the editor will. So will a video player that shows a stream carrying the grid. The manager's texture slots point at the decode chain. **Add Light Manager to Active Scene** fills them in.
+Anything that ends up as a texture will feed it, whether a screen-capture sender in the editor or a video player showing a stream that carries the grid. The manager's texture slots point at the decode chain, and **Add Light Manager to Active Scene** fills them in.
 
 What to know about it:
 
@@ -16,18 +16,18 @@ What to know about it:
 
 ## Route two: bytes
 
-Where the values already arrive as data, a channel source hands them to the manager. Nothing is encoded or decoded. The fixtures read the exact bytes the desk sent.
+Where the values already arrive as data, a channel source hands them to the manager with no encoding or decoding in between, and the fixtures read the exact bytes the desk sent.
 
 [Truss](https://github.com/towneh/Truss) carries a desk's Art-Net inside a live H.264 stream. It stamps the data into each frame as the video passes through a relay. The lighting data arrives wherever the video arrives and stays locked to the picture. A Basis media player that shows that stream raises the data as it shows each frame.
 
 To use it:
 
-1. Have a `BasisMediaPlayer` that shows the stream. The project needs `com.basis.mediaplayer`.
-2. Select an object. Run **VRSL → URP → DMX Config → Add Basis DMX Record Source (SEI)**. It adds the source component and points it at the player on that object or above it.
-3. Set `minimumUniverses` to the size of the show. The first cue then does not have to grow the buffers.
-4. Patch fixtures as usual. The stream's universe 0 is VRSL's universe 1.
+1. Have a `BasisMediaPlayer` showing the stream, which needs `com.basis.mediaplayer` in the project.
+2. Select an object and run **VRSL → URP → DMX Config → Add Basis DMX Record Source (SEI)**. It adds the source component and points it at the player on that object or above it.
+3. Set `minimumUniverses` to the size of the show, so the first cue does not have to grow the buffers.
+4. Patch fixtures as usual, bearing in mind that the stream's universe 0 is VRSL's universe 1.
 
-The source takes over the moment it is enabled, whether or not data has arrived. A service that re-encodes video strips the data in transit. The fixtures then go dark rather than falling back to the picture. The component's `RecordsDecoded` and `LastResult` fields say which it is. The [DMX Monitor](DMX-Monitor) shows a registered source that hears nothing.
+The source takes over the moment it is enabled, whether or not data has arrived. If the stream reaches you through a service that re-encodes video, the data is stripped in transit and the fixtures go dark rather than falling back to the picture. The component's `RecordsDecoded` and `LastResult` fields say which of those you have, and the [DMX Monitor](DMX-Monitor) shows a registered source that is hearing nothing.
 
 ## Choosing
 
@@ -44,4 +44,4 @@ Use bytes wherever the player supports it. Keep the grid where the video path is
 
 ## Writing your own source
 
-A component that implements `IVRSLDMXChannelSource` hands the manager blocks of channel values by universe and start address. Assign it to `VRSL_URPLightManager.Instance.ChannelSource`. The manager reads it every frame until it is cleared. The reference covers the interface, the timing rules for movement smoothing, and the menu that reads the buffer back through the shader.
+A component that implements `IVRSLDMXChannelSource` hands the manager blocks of channel values by universe and start address. Once assigned to `VRSL_URPLightManager.Instance.ChannelSource`, the manager reads it every frame until it is cleared. The reference covers the interface, the timing rules for movement smoothing, and the menu that reads the buffer back through the shader.

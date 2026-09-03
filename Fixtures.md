@@ -27,9 +27,9 @@ A scene can carry both paths, each with its own manager and its own fixtures. Th
 
 - **`maxIntensity`** is the output at full DMX or full audio level. It is on the same scale as a URP spot light's Intensity. A fixture at full output matches a URP spot set to the same number. Calibrate against a reference light rather than by eye.
 - **`range`** in metres, past which the light stops.
-- **Cone angle.** `spotAngle` on AudioLink fixtures. `minSpotAngle` and `maxSpotAngle` on DMX fixtures, where the zoom channel moves between them.
-- **`emitterDepth`** pushes the apex of the cone back inside the fixture. The beam then leaves the lens with a real width rather than from a point. Around 0.3 to 0.5 m reads well on an LED bar.
-- **`lensTransform`** is where the light comes from. The prefabs ship with one. On your own geometry, add an empty child at the lens and assign it. Without it the light comes from the object's root.
+- **Cone angle.** `spotAngle` on AudioLink fixtures, and on DMX fixtures `minSpotAngle` and `maxSpotAngle`, with the zoom channel moving between the two.
+- **`emitterDepth`** pushes the apex of the cone back inside the fixture, so the beam leaves the lens with a real width rather than from a point. Around 0.3 to 0.5 m tends to read well on an LED bar.
+- **`lensTransform`** is where the light comes from. The prefabs ship with one, and on your own geometry you add an empty child at the lens and assign it, since otherwise the light comes from the object's root.
 - **`fixtureShellRenderers`** are the body renderers whose lit lens shows the same colour and intensity as the light.
 
 Movers add `enablePanTilt` and the travel, offset and invert settings for each axis. DMX movers take pan and tilt from the desk and rotate on the GPU. AudioLink movers read the transforms you animate.
@@ -37,17 +37,17 @@ Movers add `enablePanTilt` and the travel, offset and invert settings for each a
 ## Patching a DMX fixture
 
 1. Give the fixture the universe and start channel that the desk sends it on. Universes count the way a desk counts them, from 1.
-2. Choose the layout. The prefabs use VRSL's 13-channel layout. In order: pan, pan fine, tilt, tilt fine, zoom, dimmer, strobe, red, green, blue, gobo spin, gobo select, and movement smoothing. Five-channel statics use `use5ChannelMode`. They read dimmer, red, green, blue and strobe from five consecutive channels. Patch those five channels apart, and set the body shader to its five-channel mode too. The light and the body then read the same data.
-3. Turn off what the fixture does not use. Set `enableConeWidth` off on pars and blinders. Unrelated traffic on the zoom channel then cannot flicker their cone. Treat `enableStrobe`, `enableGobo` and `enableGoboSpin` the same way.
-4. Open **VRSL → URP → DMX Config → DMX Monitor** in play mode. Hover the fixture's cells. The status bar names the fixture patched at each channel and what that channel does for it. A patch off by one shows up before it costs a rehearsal.
+2. Choose the layout. The prefabs use VRSL's 13-channel layout, which runs pan, pan fine, tilt, tilt fine, zoom, dimmer, strobe, red, green, blue, gobo spin, gobo select and movement smoothing. Five-channel statics use `use5ChannelMode` and read dimmer, red, green, blue and strobe from five consecutive channels. Patch those five channels apart and set the body shader to its five-channel mode too, so the light and the body read the same data.
+3. Turn off what the fixture does not use. `enableConeWidth` off on pars and blinders stops unrelated traffic on the zoom channel flickering their cone, and `enableStrobe`, `enableGobo` and `enableGoboSpin` follow the same logic.
+4. Open **VRSL → URP → DMX Config → DMX Monitor** in play mode and hover the fixture's cells. The status bar names the fixture patched at each channel and what that channel does for it, so a patch off by one shows up before it costs a rehearsal.
 
 Where the values come from, as a video grid or as bytes, is in [[DMX Sources]].
 
 ## Setting up an AudioLink fixture
 
 1. Pick a **band**: bass, low mids, high mids or treble.
-2. Pick a **colour source**. The choices are a fixed `emissionColor`, one of AudioLink's theme colours, ColorChord, or a colour read from a texture at `textureSamplingCoordinates`. Texture modes read the manager's `samplingTexture`, or AudioLink's own texture when that is empty.
-3. Play a loud section. Set `maxIntensity` for how bright full output is. Then set `bandMultiplier` for how readily the fixture reaches full output from quiet audio.
+2. Pick a **colour source**: a fixed `emissionColor`, one of AudioLink's theme colours, ColorChord, or a colour read from a texture at `textureSamplingCoordinates`. The texture modes read the manager's `samplingTexture`, or AudioLink's own texture when that is empty.
+3. Play a loud section and set `maxIntensity` for how bright full output should be. Then set `bandMultiplier` for how readily the fixture reaches full output from quiet audio.
 4. Set `delay` to read the band's history rather than its present value. A row of fixtures with rising delays chases along the row.
 
 Set `enableAudioLink` off to hold a fixture at full output regardless of the music. That is how a static fixture lives in an AudioLink scene.

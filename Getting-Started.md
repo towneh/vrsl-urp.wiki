@@ -5,9 +5,9 @@ From an empty project to a lit rig. Ten minutes if the example scene is enough. 
 ## What you need
 
 - Unity 6000.0 or newer.
-- Universal Render Pipeline 17.0 or newer, in Forward or Forward+ mode. Deferred is not supported.
-- AudioLink 3.1.2 or newer. The package depends on it, so install it even if your rig is DMX only.
-- A desktop-class GPU. The package raymarches the beams and decodes in compute shaders. Desktop VR and flatscreen are the targets. Quest is not.
+- Universal Render Pipeline 17.0 or newer, in Forward or Forward+ mode. Deferred rendering is not supported at present.
+- AudioLink 3.1.2 or newer. The package depends on it, so it needs to be installed even if your rig is DMX only.
+- A desktop-class GPU. The package raymarches the beams and decodes in compute shaders, so it is built for desktop VR and flatscreen rather than for Quest.
 
 ## Install
 
@@ -23,7 +23,7 @@ If you have cloned the repository, point `Packages/manifest.json` at the folder 
 "town.mr.vrsl-urp": "file:C:/path/to/vrsl-urp"
 ```
 
-Nothing needs adding to your URP renderer. The package injects its render passes at runtime and never edits your pipeline asset. After you install, run **VRSL → URP → Validate Renderer Setup** once. It reads your pipeline asset and the open scene. It reports, in plain terms, whether anything on your side needs to change. It is read-only.
+Nothing needs adding to your URP renderer, because the package injects its render passes at runtime and never edits your pipeline asset. After you install, it is worth running **VRSL → URP → Validate Renderer Setup** once. It reads your pipeline asset and the open scene and reports, in plain terms, whether anything on your side needs to change, and it only reads.
 
 ## See it working first
 
@@ -35,7 +35,7 @@ Open one of the example scenes:
 | `VRSL-ExampleScene-EditorViaOSC-Horizontal-URPRealtimeLights` | `Runtime/Example Scenes/DMX-EditorViaOSCScenes/` | A desk or DMX sender |
 | `VRSL-ExampleScene-EditorViaOSC-Vertical-URPRealtimeLights` | `Runtime/Example Scenes/DMX-EditorViaOSCScenes/` | A desk or DMX sender |
 
-The AudioLink scene lights up as soon as audio plays. The DMX scenes stay dark until something feeds them, which is correct. See [[DMX Sources]] for the ways in.
+The AudioLink scene lights up as soon as audio plays. The DMX scenes stay dark until something feeds them, which is the expected state rather than a fault, and [[DMX Sources]] covers the ways in.
 
 ## Build a rig of your own
 
@@ -51,7 +51,7 @@ The AudioLink scene lights up as soon as audio plays. The DMX scenes stay dark u
 
 ## Tell whether it is working
 
-Select the manager in play mode. Right-click the component header and run **VRSL Diagnostics**. It prints one block in the Console. The block answers four questions. Did the shaders compile. Did the decode produce fixture data. Does the tile cull keep it. Does the surface prepass feed the surfaces. It also says what the beams took. Most faults in a lighting pipeline look identical from outside, so read this first when a scene is dark.
+Select the manager in play mode, right-click the component header and run **VRSL Diagnostics**. It prints one block in the Console that answers four questions: whether the shaders compiled, whether the decode produced fixture data, whether the tile cull keeps it, and whether the surface prepass feeds the surfaces. It also says what the beams took. Most faults in a lighting pipeline look identical from outside, so this is the first thing worth reading when a scene is dark.
 
 For DMX, open **VRSL → URP → DMX Config → DMX Monitor**. It shows every channel of a universe live. It names which of the two DMX paths the fixtures read, and how long ago each universe was last heard from. A patch that is off by one is obvious there and invisible in the lit scene.
 

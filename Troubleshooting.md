@@ -1,6 +1,6 @@
 # Troubleshooting
 
-Most faults in a lighting pipeline look the same from outside: nothing is lit. Four tools separate them. The first one is the place to start.
+Most faults in a lighting pipeline look the same from outside, in that nothing is lit. Four tools tell them apart, and the first one is the place to start.
 
 ## The tools
 
@@ -8,28 +8,28 @@ Most faults in a lighting pipeline look the same from outside: nothing is lit. F
 |---|---|
 | **VRSL Diagnostics** (select the manager in play mode, right-click the component header) | Did the shaders compile, did the decode produce fixture data, does the tile cull keep it, does the prepass feed the surfaces, and what did the beams take. One block in the Console. |
 | **VRSL → URP → Validate Shaders** | Whether every package shader compiled. A full-screen shader that fails draws nothing rather than drawing wrong, so a compile error reads as a dark scene. |
-| **VRSL → URP → Validate Renderer Setup** | Which renderer each camera uses, its depth-priming and MSAA modes, and whether the prepass covers the layers your fixtures sit on. Also what each camera renders at under the secondary-camera policy, and any opaque shader in the scene that lacks a depth pass. It reads and reports. It changes nothing. |
+| **VRSL → URP → Validate Renderer Setup** | Which renderer each camera uses, its depth-priming and MSAA modes, and whether the prepass covers the layers your fixtures sit on. Also what each camera renders at under the secondary-camera policy, and any opaque shader in the scene that lacks a depth pass. It reads and reports without changing anything. |
 | **VRSL → URP → DMX Config → DMX Monitor** | Every channel live, which DMX route the fixtures read, and how long ago each universe was heard from. See [[DMX Monitor]]. |
 
 ## Symptoms
 
 | Symptom | Likely cause, and what to do |
 |---|---|
-| Nothing lit at all | A full-screen shader did not compile. Run **Validate Shaders**. If the shaders are fine, **VRSL Diagnostics** says whether any fixture decoded a value. None means the data is not arriving. Check the DMX route, or that audio reaches AudioLink. |
-| Everything lit a flat mid-grey | The manager's `surfacePropertiesShader` is empty, so no surface data is captured. Or the surfaces sit on a layer left out of **Lit surfaces**. |
+| Nothing lit at all | Most often a full-screen shader that did not compile, which **Validate Shaders** will say. If the shaders are fine, **VRSL Diagnostics** says whether any fixture decoded a value, and none at all means the data is not arriving: check the DMX route, or that audio reaches AudioLink. |
+| Everything lit a flat mid-grey | Either the manager's `surfacePropertiesShader` is empty, so no surface data is captured, or the surfaces sit on a layer left out of **Lit surfaces**. |
 | No beams | `volumetricShader` is empty, `volumetricIntensity` is 0, or `quality` is `Off`. |
 | Beams show visible stepping | Set `quality` to `High`. Wide cones, long throws and dense haze show it before a narrow spot does. If the stepping is a regular pattern rather than fine grain, say so in an issue. |
 | Fixture bodies dark while the light they cast works | The bodies read the DMX grid textures the manager publishes. Check the manager's texture slots, including the strobe timer, and that the manager is switched on. |
-| DMX values plausible but wrong | Addressing. A fixture patched one channel off reads its neighbour's values and still looks deliberate. Open the DMX Monitor: a patch off by one shears diagonally. Check that `use5ChannelMode` matches the patch. A five-channel fixture read as thirteen picks up its neighbours. |
-| A DMX fixture is half as bright as in an older version | Intended. `maxIntensity` is now on the same scale as a URP spot light's Intensity. Double it, or set `curveMod` to 1. |
+| DMX values plausible but wrong | Usually addressing. A fixture patched one channel off reads its neighbour's values and still looks deliberate. Open the DMX Monitor: a patch off by one shears diagonally. Check that `use5ChannelMode` matches the patch. A five-channel fixture read as thirteen picks up its neighbours. |
+| A DMX fixture is half as bright as in an older version | This is deliberate: `maxIntensity` is now on the same scale as a URP spot light's Intensity. Double it, or set `curveMod` to 1. |
 | Fixtures lit, but a source that should feed them is not | The DMX Monitor's header says whether a channel source publishes or has fallen back to the grid. A source that registered but hears nothing looks, from the lights, like no source at all. |
 | Beams missing in a mirror | The secondary-camera policy on the manager. See [[Mirrors and Secondary Cameras]]. |
 | A fixture body vanishes when depth priming is on | Under priming, URP draws only geometry whose depth pass matches its forward pass. **Validate Renderer Setup** names any opaque shader in the scene without one. Every shader the package ships has both, so this points at a custom shader. |
-| Surfaces light as if flat under priming with MSAA on | A known limitation on renderers that prime with MSAA. Stock URP does not do that. Some hosts patch it in. The surfaces still light, without their own colour and gloss. `TESTING.md` tracks it as S14. |
-| Frame time worse than expected | In order: set `quality` to `Standard` or `Off`. Set contact shadow strength to 0 if you do not need it. Check that `lightCullShader` is assigned. Without it, both passes loop every fixture on every pixel. Then run **Analyse This Scene**, which says what costs what. |
+| Surfaces light as if flat under priming with MSAA on | A known limitation on renderers that prime with MSAA, which stock URP does not do but some hosts patch in. The surfaces still light, only without their own colour and gloss, and `TESTING.md` tracks it as S14. |
+| Frame time worse than expected | In order: set `quality` to `Standard` or `Off`, set contact shadow strength to 0 if you do not need it, and check that `lightCullShader` is assigned, since without it both passes loop every fixture on every pixel. Then run **Analyse This Scene**, which says what costs what. |
 | Par, blinder, laser or discoball bodies wrong in VR | Known issue, in `CHANGELOG.md`. Moving heads, surface lighting and beams are unaffected. |
-| The manager's inspector says a reference is missing | Run **VRSL → URP → Repair Manager Wiring**. It fills every reference from the package's own assets. Four of them are optional, and their tooltips say "leave empty". |
+| The manager's inspector says a reference is missing | Run **VRSL → URP → Repair Manager Wiring**. It fills every reference from the package's own assets. Four of the references are optional, and their tooltips say so. |
 
 ## Reporting a problem
 
-Say which tools you ran and what they said. Give the Unity and URP versions. Say whether the renderer is Forward or Forward+, and give the depth-priming and MSAA modes from **Validate Renderer Setup**. Say whether it was desktop or a headset. The `TESTING.md` rows are the language the package is verified in. Naming a row that fails is the fastest report there is.
+Say which tools you ran and what they said, along with the Unity and URP versions, whether the renderer is Forward or Forward+, and the depth-priming and MSAA modes from **Validate Renderer Setup**. Mention whether it was desktop or a headset. The `TESTING.md` rows are the language the package is verified in, so naming a row that fails is the quickest report there is.
