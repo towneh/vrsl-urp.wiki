@@ -6,7 +6,7 @@ source is actually driving the scene.
 **VRSL → URP → DMX Config → DMX Monitor.** It opens as an ordinary editor window, so it docks beside
 the Inspector or tears off to float, whichever suits.
 
-## What it's for
+## What it is for
 
 A lit scene hides most DMX faults. A patch off by one lights every fixture and moves
 every head, just reading its neighbour's values, and that reads as a lighting design
@@ -54,7 +54,7 @@ live before picking one to look at.
 The last eight addresses of each universe are padding: the decode grid is 13 wide, 512
 does not divide by 13, so each universe is rounded up to 40 whole rows and the next one
 starts on a fresh row. No desk can address those and nothing reads them. They are drawn
-in a distinct colour so a zero there isn't mistaken for a dark fixture.
+in a distinct colour so a zero there is not mistaken for a dark fixture.
 
 ## The ramps
 

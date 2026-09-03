@@ -68,7 +68,7 @@ The camera's sample count is predicted the way URP computes it: a camera with a 
 
 `forceOwnNormals` (under *Troubleshooting*) draws VRSL's own normals everywhere. It exists for a URP version where the texture's contents turn out to differ, and as the comparison switch for row S11. `Validate Renderer Setup` says for each camera which source it will use and why; `VRSL Diagnostics` on a manager says which the last camera got.
 
-The two halves can't be merged into one geometry pass: a shader-tag draw renders each material's own pass (which is what supplies authored normal maps) and an override draw replaces it (which is what supplies albedo). Skipping the albedo half by leaving `surfacePropertiesShader` unassigned is supported and drops the cost back to one pass, at the price of every surface lighting as a neutral mid-grey dielectric.
+The two halves cannot be merged into one geometry pass: a shader-tag draw renders each material's own pass (which is what supplies authored normal maps) and an override draw replaces it (which is what supplies albedo). Skipping the albedo half by leaving `surfacePropertiesShader` unassigned is supported and drops the cost back to one pass, at the price of every surface lighting as a neutral mid-grey dielectric.
 
 ---
 
@@ -224,7 +224,7 @@ float VRSL_SpotAttenuation(float3 lightDir, float3 toLight, float cosInner,
     // transition. Without this, an apex pushback would let the cone illuminate
     // geometry between the virtual apex and the lens (including the inside of
     // the fixture body, which then bleeds through the outer mesh — this
-    // pipeline doesn't cast shadows).
+    // pipeline does not cast shadows).
     float forwardOfLens = dot(-toLight, lightDir);
     float lensClip      = smoothstep(0.0, 0.05, forwardOfLens);
 
@@ -269,7 +269,7 @@ Same shape, but direction comes pre-supplied in the config (no Rodrigues), and t
 - ColorTexture (mode 6) samples `_AudioTexture` at `textureSamplingCoordinates`, converts RGB → HSV, sets V = 1, converts back so any non-black pixel emits at full brightness
 - ColorTexture (mode 7) returns the raw sampled pixel
 
-Gobo spin is integrated on the GPU each frame: `spinPhase = fmod(spinSpeed × _VRSLTime × -π/9, 2π)`. The negative sign and π/9 factor match the volumetric mesh shader's stripe-pattern rotation rate; `fmod` keeps the phase bounded so `sin`/`cos` in the surface pass don't lose precision over long sessions.
+Gobo spin is integrated on the GPU each frame: `spinPhase = fmod(spinSpeed × _VRSLTime × -π/9, 2π)`. The negative sign and π/9 factor match the volumetric mesh shader's stripe-pattern rotation rate; `fmod` keeps the phase bounded so `sin`/`cos` in the surface pass do not lose precision over long sessions.
 
 ---
 
@@ -330,9 +330,9 @@ correction, so both sources now agree at full output.
 - an avatar material leaves the URP pair at white, so the legacy pair wins;
 - a material converted from Standard that still carries a stale `_MainTex` pointing at the same texture resolves to that texture once instead of squaring it.
 
-Where a material genuinely populates both with different values the darker wins, which under-applies light rather than blowing it out. A tint whose alpha reads zero is treated as a property the material doesn't declare, since an unbound scalar resolves to zero rather than to the shader's stated default and a transparent tint is meaningless on an opaque renderer.
+Where a material genuinely populates both with different values the darker wins, which under-applies light rather than blowing it out. A tint whose alpha reads zero is treated as a property the material does not declare, since an unbound scalar resolves to zero rather than to the shader's stated default and a transparent tint is meaningless on an opaque renderer.
 
-Smoothness takes `max(_Smoothness, _Glossiness)` on the same reasoning. Metallic and smoothness maps aren't sampled — the scalars only.
+Smoothness takes `max(_Smoothness, _Glossiness)` on the same reasoning. Metallic and smoothness maps are not sampled — the scalars only.
 
 An override shader replaces the material's shader outright, which is what reaches albedo on shaders VRSL knows nothing about, but it also means any visibility decision made *inside* that shader never runs here. Poiyomi's UV Tile Discard is the clearest case: in its default Vertex mode it returns NaN from the vertex program, collapsing the triangle in the passes that feed `_CameraDepthTexture`, while the prepass, running VRSL's shader rather than Poiyomi's, draws the geometry as though it were there. The lighting pass would then take position from the camera's depth (the surface behind) and albedo from the prepass (the hidden avatar), and the discarded shape would reappear as lit colour on whatever stood behind it.
 
@@ -347,15 +347,15 @@ depth buffer from each lit pixel towards each fixture. Where the march finds geo
 way, the light's contribution is scaled down.
 
 Positions are projected with `ComputeNormalizedDeviceCoordinatesWithZ`, the exact inverse of
-the `ComputeWorldSpacePosition` call that reconstructed the pixel, so the trace can't drift
+the `ComputeWorldSpacePosition` call that reconstructed the pixel, so the trace cannot drift
 against the depth buffer it samples. A per-pixel interleaved-gradient dither offsets the
 first step so the fixed step size reads as grain rather than banding.
 
-What it does and doesn't cover matters:
+What it does and does not cover matters:
 
 - **Covers** near-field occlusion the camera can see — an avatar in a beam shadowing the
   floor at its feet, a prop shadowing the surface it stands on.
-- **Doesn't cover** anything off screen, or beyond the level's trace distance. A wall between a
+- **Does not cover** anything off screen, or beyond the level's trace distance. A wall between a
   fixture and a surface across the room casts nothing, and an occluder just outside the
   frame stops shadowing as it leaves. Those need a light-perspective shadow map.
 
@@ -469,7 +469,7 @@ cost than more pixels would.
 Two details of the upsample are load-bearing rather than incidental:
 
 - **Weights follow the sub-texel position, not the nearest texel centre.** Snapping would give all four full-res pixels of a 2×2 block identical taps and identical weights, making the composite constant across the block. A constant-per-block reconstruction of a smooth gradient terraces into contours, and a beam is almost entirely smooth gradient. Tent radius is 1.5 so a tap has reached zero weight by the time the centre texel flips, which keeps the reconstruction continuous across texel boundaries.
-- **The depth term needs a real tolerance, not a divide guard.** Weighting by `1/depthDiff` alone is unbounded as the difference approaches zero, which gives the centre tap a weight orders of magnitude above its neighbours on any surface that isn't exactly fronto-parallel and collapses the kernel to a point sample.
+- **The depth term needs a real tolerance, not a divide guard.** Weighting by `1/depthDiff` alone is unbounded as the difference approaches zero, which gives the centre tap a weight orders of magnitude above its neighbours on any surface that is not exactly fronto-parallel and collapses the kernel to a point sample.
 
 The raymarch offsets each pixel's step phase with interleaved gradient noise. The dither has to decorrelate in both screen axes: a Weyl lattice, `frac(a*x + b*y)`, has straight diagonal iso-value contours, so every pixel along one diagonal receives the same phase and residual stepping streaks rather than breaking up. An offset from `_VRSLVolTime` decorrelates across frames so motion averages the residual out.
 
@@ -594,7 +594,7 @@ A few Unity 6-specific requirements are worth flagging for contributors:
 
 - **Per-frame CPU cost is bounded.** DMX uploads the config once at setup and on `MarkConfigDirty()`; AudioLink uploads `N × 112 bytes` per frame. `VRStageLighting_DMX_RealtimeLight.OnValidate` raises a static `ConfigChanged` event the DMX manager subscribes to, so inspector tweaks propagate to the GPU on the next `LateUpdate` without authors needing to call `MarkConfigDirty` themselves. No per-fixture CPU decode; no `Light` component writes; no `MaterialPropertyBlock` push per cone.
 - **No GPU→CPU readback** in either path.
-- **No shadow pass penalty.** Bypassing Unity's `Light` component means URP doesn't generate per-light shadow atlases — the architectural choice that makes 100+ fixtures feasible. URP's per-light shadow atlas at scale is the dominant cost in the equivalent `Light`-component approach (one full scene redraw per shadow-casting spot, six per point light).
+- **No shadow pass penalty.** Bypassing Unity's `Light` component means URP does not generate per-light shadow atlases — the architectural choice that makes 100+ fixtures feasible. URP's per-light shadow atlas at scale is the dominant cost in the equivalent `Light`-component approach (one full scene redraw per shadow-casting spot, six per point light).
 - **Per-pixel light cost scales with lights-per-tile, not fixture count.** The tile cull is what bounds it; without `lightCullShader` assigned, both fullscreen passes fall back to iterating every fixture on every pixel, and the volumetric pass tests a march span for each one.
 - **Geometry cost is the surface prepass.** Up to two extra opaque draws per camera: one where URP's depth-normals prepass is read instead of drawn (see *Where the normals come from*), which on a depth-primed single-sample camera is the common case. One manager draws it however many are active. In a scene whose opaque cost is dominated by avatars this is the term that grows with occupancy rather than with rig size.
 - **The decode compute is negligible.** One workgroup per 64 fixtures, well under 1 ms at any practical fixture count.
@@ -631,7 +631,7 @@ mirrors pays:
 |---|---|---|
 | `Match` | Lit exactly like the main view, at the scene's level. | The same again per mirror. |
 | `Reduced` (default) | Lit one level below the scene: a scene at `High` renders mirrors at `Standard`; a scene at `Standard` renders them at `Low`, a level only mirrors get (see the quality table). A scene at `Off` has nothing below it and mirrors render at `Off`. | Beams stay in the mirror. At `Low` the march takes half the samples and there is no contact-shadow trace. |
-| `SurfaceOnly` | Surface lighting runs, the volumetric raymarch doesn't. | The raymarch is by far the more expensive of the two. |
+| `SurfaceOnly` | Surface lighting runs, the volumetric raymarch does not. | The raymarch is by far the more expensive of the two. |
 | `Skip` | No VRSL passes. | Nothing, and a mirror pointed at the rig shows it. |
 
 The policy is decided per camera, per frame, from the camera alone, so mirrors that appear
@@ -647,11 +647,11 @@ at, and the benchmark rows carry it for the camera they measured.
 
 ## Known Limitations
 
-- **No shadow casting beyond the near field.** This pipeline bypasses Unity's `Light` component to avoid the per-light shadow atlas cost, so a fixture lights every surface within range regardless of what stands between them. Screen-space contact shadows (see above) cover the near field off the depth buffer, but only for geometry the camera can see and only within the trace distance — a wall across the room still doesn't block a beam.
+- **No shadow casting beyond the near field.** This pipeline bypasses Unity's `Light` component to avoid the per-light shadow atlas cost, so a fixture lights every surface within range regardless of what stands between them. Screen-space contact shadows (see above) cover the near field off the depth buffer, but only for geometry the camera can see and only within the trace distance — a wall across the room still does not block a beam.
 - **No ambient occlusion term** in the surface response. The BRDF runs against albedo, smoothness and metallic only.
 - **No smoothness or metallic maps.** The surface prepass samples the scalar material properties, so a surface with a metallic/smoothness texture is lit against its uniform values.
-- **No light-perspective shadows in volume.** On-screen occluders silhouette out of the cone correctly; off-screen occluders (an avatar in the beam viewed from the side) don't cast a darkened wedge through the rest of the volume.
-- **Transparent geometry is not illuminated.** The additive surface and volumetric passes run after opaques; haze, glass, and water materials don't receive contribution. The legacy volumetric mesh shaders remain available alongside for haze-only effects on platforms that need them.
+- **No light-perspective shadows in volume.** On-screen occluders silhouette out of the cone correctly; off-screen occluders (an avatar in the beam viewed from the side) do not cast a darkened wedge through the rest of the volume.
+- **Transparent geometry is not illuminated.** The additive surface and volumetric passes run after opaques; haze, glass, and water materials do not receive contribution. The legacy volumetric mesh shaders remain available alongside for haze-only effects on platforms that need them.
 - **NineUniverse DMX mode not supported.** The compute shader implements the standard `IndustryRead` sampling path only.
 - **DMX and AudioLink simultaneously on the same camera write the same `_VRSLLights` global** — the last-scheduled feature wins. A unified-buffer extension is future work.
 

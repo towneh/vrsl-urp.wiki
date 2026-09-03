@@ -1,8 +1,8 @@
 # VRSL for URP
 
-Stage lighting for Unity 6 worlds on the Universal Render Pipeline: moving heads, washes, pars and blinders that light the room and put beams in the air, driven from a lighting desk over DMX or from the music through AudioLink.
+Stage lighting for Unity 6 worlds on the Universal Render Pipeline. Moving heads, washes, pars and blinders light the room and put beams in the air. A lighting desk drives them over DMX, or the music drives them through AudioLink.
 
-This wiki is the package's documentation: the guides, which say how to do things in order and in plain language, and the reference, which lists every field and explains how the package works. Each guide links to the part of the reference that applies.
+This wiki is the package's documentation. The guides say how to do things, in order and in plain language. The reference lists every field and explains how the package works. Each guide links to the part of the reference that applies.
 
 ## Guides
 
@@ -27,4 +27,4 @@ This wiki is the package's documentation: the guides, which say how to do things
 | [[DMX Monitor]] | The window, view by view |
 | [[Architecture]] | The pipeline, its GPU data, the surface and volumetric passes, the performance model, depth requirements and known limitations |
 
-In the repository: [CHANGELOG](https://github.com/towneh/vrsl-urp/blob/main/CHANGELOG.md) for what changed and the known issues, and [TESTING](https://github.com/towneh/vrsl-urp/blob/main/TESTING.md) for how a change to the package is verified.
+In the repository: [CHANGELOG](https://github.com/towneh/vrsl-urp/blob/main/CHANGELOG.md) lists what changed and the known issues. [TESTING](https://github.com/towneh/vrsl-urp/blob/main/TESTING.md) says how a change to the package is verified.

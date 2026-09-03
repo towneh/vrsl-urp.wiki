@@ -25,9 +25,9 @@ Three menu utilities under `VRSL → URP` cover scene-level setup. All are idemp
 | **VRSL → URP → AudioLink Config → Setup AudioLink Realtime Lights in Scene** | Adds `VRStageLighting_AudioLink_RealtimeLight` to every AudioLink mover spotlight in the active scene and wires up pan/tilt transforms. |
 | **VRSL → URP → Validate Renderer Setup** | Reads the active pipeline asset, its renderers and the open scene, and reports which renderer each camera uses, the rendering and depth-priming modes, whether the prepass layer mask covers the layers your fixtures sit on, and any opaque shader here without both depth passes. **Read-only — it changes nothing.** |
 
-The managers inject their render passes at runtime via `RenderPipelineManager.beginCameraRendering`, so there is no `ScriptableRendererFeature` to add to the URP Renderer asset. This is what lets the package work in environments where users don't author the renderer asset (notably VRChat worlds, where the renderer is owned by the VRChat client).
+The managers inject their render passes at runtime via `RenderPipelineManager.beginCameraRendering`, so there is no `ScriptableRendererFeature` to add to the URP Renderer asset. This is what lets the package work in environments where users do not author the renderer asset (notably VRChat worlds, where the renderer is owned by the VRChat client).
 
-`VRSLSurfacePrepass` (enqueued automatically by the manager) captures the surface data the lighting pass shades against. Authored normals come from the same `DepthNormals` / `DepthNormalsOnly` shader tags URP's built-in depth-normals prepass uses, so any opaque shader with a URP `DepthNormals` pass (URP Lit / Poiyomi URP / lilToon URP / Mochie URP) contributes automatically; surfaces drawn by shaders without one fall back to depth-derivative normals. Albedo, smoothness and metallic come from a second draw using the `SurfaceProperties` shader as an override, which keeps each renderer's own material values — that is what lets a lit surface keep its texture colour. Third-party shader authors don't need to add anything VRSL-specific for either.
+`VRSLSurfacePrepass` (enqueued automatically by the manager) captures the surface data the lighting pass shades against. Authored normals come from the same `DepthNormals` / `DepthNormalsOnly` shader tags URP's built-in depth-normals prepass uses, so any opaque shader with a URP `DepthNormals` pass (URP Lit / Poiyomi URP / lilToon URP / Mochie URP) contributes automatically; surfaces drawn by shaders without one fall back to depth-derivative normals. Albedo, smoothness and metallic come from a second draw using the `SurfaceProperties` shader as an override, which keeps each renderer's own material values — that is what lets a lit surface keep its texture colour. Third-party shader authors do not need to add anything VRSL-specific for either.
 
 The remainder of this document describes the per-fixture fields exposed in the inspectors.
 
@@ -145,7 +145,7 @@ DMX movers get pan/tilt from the DMX channels and apply Rodrigues rotation on th
 | `enableFineChannels` | 16-bit pan/tilt via the +1 / +3 channels. |
 | `use5ChannelMode` | Read DMX using the compressed 5-channel static layout (intensity +0, RGB +1/2/3, strobe +4) instead of the standard 13-channel layout. For fixtures patched 5 channels apart. Match this to the channel mode of the fixture-body surface shader so surface and light read the same data. |
 | `enableStrobe` | Allow the DMX strobe channel to gate the light on/off. |
-| `enableConeWidth` | Allow ch+4 (motor speed / zoom) to modulate the cone between `minSpotAngle` and `maxSpotAngle`. Disable on par cans and blinders so unrelated traffic on ch+4 doesn't flicker their cone width. |
+| `enableConeWidth` | Allow ch+4 (motor speed / zoom) to modulate the cone between `minSpotAngle` and `maxSpotAngle`. Disable on par cans and blinders so unrelated traffic on ch+4 does not flicker their cone width. |
 | `enableGobo` | Allow ch+11 to select gobos. |
 | `enableGoboSpin` | Allow ch+10 to drive gobo spin speed. |
 | `finalIntensity` / `globalIntensity` | User-side intensity caps (0–1). |
@@ -251,7 +251,7 @@ VRSL_URPLightManager.Instance.RefreshFixtures();
 VRSL_AudioLinkURPLightManager.Instance.RefreshFixtures();
 ```
 
-AudioLink's per-frame fields (`band`, `delay`, `bandMultiplier`, `colorMode`, `emissionColor`, `maxIntensity`, `finalIntensity`, `enableAudioLink`, `goboIndex`, `goboSpinSpeed`) are read every `LateUpdate` and don't require a refresh call.
+AudioLink's per-frame fields (`band`, `delay`, `bandMultiplier`, `colorMode`, `emissionColor`, `maxIntensity`, `finalIntensity`, `enableAudioLink`, `goboIndex`, `goboSpinSpeed`) are read every `LateUpdate` and do not require a refresh call.
 
 ---
 
