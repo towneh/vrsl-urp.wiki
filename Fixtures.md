@@ -1,6 +1,6 @@
 # Fixtures
 
-What the fixture types are, how to patch a DMX fixture so it reads the desk, and how to set up an AudioLink fixture so it reads the music. Field-by-field detail for every inspector control is in the [fixture configuration guide](https://github.com/towneh/vrsl-urp/blob/main/Documentation~/URP-Fixture-Configuration-Guide.md); this page is the order to do things in.
+What the fixture types are, how to patch a DMX fixture so it reads the desk, and how to set up an AudioLink fixture so it reads the music. Field-by-field detail for every inspector control is in the [fixture configuration guide](Fixture-Configuration-Reference); this page is the order to do things in.
 
 ## The two components
 

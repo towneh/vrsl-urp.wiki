@@ -1,6 +1,6 @@
 # DMX Sources
 
-How the desk's channel values reach the fixtures. Two routes exist, a scene can carry both, and the [DMX Monitor](DMX-Monitor) tells you which one the fixtures are reading at any moment. The full reference, including the maths for framing a grid and how to write a source of your own, is in [DMX channel sources](https://github.com/towneh/vrsl-urp/blob/main/Documentation~/DMX-Channel-Sources.md).
+How the desk's channel values reach the fixtures. Two routes exist, a scene can carry both, and the [DMX Monitor](DMX-Monitor) tells you which one the fixtures are reading at any moment. The full reference, including the maths for framing a grid and how to write a source of your own, is in [DMX channel sources](DMX-Channel-Sources).
 
 ## Route one: a video grid
 
