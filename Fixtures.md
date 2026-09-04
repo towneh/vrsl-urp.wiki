@@ -21,6 +21,7 @@ A scene can carry both paths, each with its own manager and its own fixtures. Th
 | `MoverWashlight` | A moving head with a broad, soft beam. The cone stays bright across most of its width and feathers at the edge. |
 | `StaticBlinder`, `StaticParLight` | Fixed fixtures. No pan or tilt. The cone points where the body points. |
 | `StaticPointLight` | A fixed fixture that lights in every direction, for practicals and bar lights. |
+| `Discoball` | A mirror ball. A point light whose dots come from a cubemap on the manager, turning about the fixture's up axis at `discoballSpinSpeed`. On DMX it is one channel, the dimmer, with its colour from the fixture's tint; on AudioLink it follows its band like any other fixture. The dots land on surfaces; `discoballBeams` draws them in the haze as well, at a cost per raymarch step, so it is off unless asked for. |
 | `Custom` | Everything shown, nothing assumed. |
 
 ## Fields every fixture has
@@ -55,6 +56,10 @@ Set `enableAudioLink` off to hold a fixture at full output regardless of the mus
 ## Gobos
 
 Both managers hold a gobo wheel, a list of textures packed into one array. A DMX fixture selects a slot from its gobo channel. An AudioLink fixture selects one with `goboIndex`, where 1 is an open beam. `goboSpinSpeed` rotates it, negative for the other direction. A new manager loads the stock wheel automatically.
+
+## The discoball's dots
+
+Every discoball in a scene throws the same pattern, `discoballCubemap` on the manager. The shipped prefabs carry the stock mirror-ball cubemap; any cubemap works, and a coloured one tints its dots. With no cubemap assigned a discoball lights as a plain point light. The prefabs are `VRSL-DMX-URP-Discoball-1CH`, which serves every DMX mode since it reads through the manager, and `VRSL-AudioLink-Discoball-URP`.
 
 ## Fixtures added at runtime
 

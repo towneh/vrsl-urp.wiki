@@ -50,6 +50,7 @@ The remainder of this document describes the per-fixture fields exposed in the i
 | `surfacePropertiesShader` | `Hidden/VRSL-URP/SurfaceProperties`. Drives the albedo / smoothness / metallic prepass. Leave empty to light every surface as a neutral mid-grey dielectric. |
 | `volumetricShader` | `Hidden/VRSL-URP/VolumetricLighting` |
 | `goboTextures` | Optional `Texture2D[]` packed into a shared `Texture2DArray`; DMX channel +11 selects the slot. |
+| `discoballCubemap` | The dot pattern every `Discoball` fixture throws. The prefab carries the stock mirror-ball cubemap; empty means a discoball lights as a plain point light. |
 
 On enable the manager publishes its assigned DMX CRTs as the `_VRSLU_DMX*` shader globals that fixture-body surface shaders sample, so the manager alone drives both the render-pass lights and the fixture-body emissive — no separate control panel is needed to set those globals. It also forces each assigned `CustomRenderTexture` into Realtime update mode, so the decode chain keeps producing live data on its own.
 
@@ -63,6 +64,7 @@ On enable the manager publishes its assigned DMX CRTs as the `_VRSLU_DMX*` shade
 | `surfacePropertiesShader` | `Hidden/VRSL-URP/SurfaceProperties`. Drives the albedo / smoothness / metallic prepass. Leave empty to light every surface as a neutral mid-grey dielectric. |
 | `volumetricShader` | `Hidden/VRSL-URP/VolumetricLighting` |
 | `goboTextures` | Optional `Texture2D[]` for the shared gobo wheel. |
+| `discoballCubemap` | The dot pattern every `Discoball` fixture throws, as on the DMX manager. |
 | `samplingTexture` | Optional `Texture2D` or `RenderTexture` sampled by every fixture in `ColorTexture` / `ColorTextureTraditional` color modes. Per-fixture `textureSamplingCoordinates` UVs pick the colour. Leave empty when no fixtures use those modes. |
 
 The AudioLink manager auto-discovers `_AudioTexture` from the global shader property; no texture references are needed.
