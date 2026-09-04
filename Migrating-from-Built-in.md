@@ -15,6 +15,10 @@ Both appear only while the original package is present, both match fixtures by t
 - **VRSL → URP → Migrate Scene Fixtures (Add URP Siblings)** places the matching URP fixture beside each original at the same world transform and leaves the original in place. The URP fixture lights the scene under URP while the original keeps rendering under the old path, so you can compare them before deleting the originals.
 - **VRSL → URP → Convert Custom Fixtures In-Place (Component + Material)** swaps the component and the material on fixtures you built yourself rather than from a stock prefab.
 
+The sibling pass recognises every stock fixture prefab in Horizontal and Vertical mode, on both the DMX and AudioLink sides: the spot and wash movers, the blinder and par (13 and 5 channel), the laser, the discoball, the flasher, the light bars and the 6x4 strobe. Movers, blinders and pars come across as realtime lights; the rest keep the same component they had, since those fixtures are still shader-driven here. Legacy-mode fixtures other than the movers, blinder and par have no URP prefab and are left where they are; the summary names them so nothing is passed over silently.
+
+The in-place pass recognises the DMX Static, AudioLink Static and AudioLink Laser components.
+
 ## Afterwards
 
 If you remove the original package, any fixture that still referenced it keeps missing-script slots. The package cleans those up in memory whenever a scene opens, without marking the scene dirty, so there is no save prompt and nothing to do.
