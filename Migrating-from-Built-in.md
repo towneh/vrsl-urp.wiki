@@ -22,6 +22,6 @@ If you remove the original package, any fixture that still referenced it keeps m
 Two things that were true of the old package are not true here, and both remove a step:
 
 - **No depth light.** The old package needed a scene light for depth and shipped a prefab for it. Depth now comes from the pipeline, so a room with no lights in it at all still lights surfaces and renders beams.
-- **No control panel for the shader globals.** The manager publishes the DMX grid textures itself and switches its decode textures to realtime, so the panel that used to do that is not needed on the URP path.
+- **No control panel for the shader globals.** The manager publishes the DMX grid textures itself and switches its decode textures to realtime, so the panel that used to do that is not needed on the URP path. The panel that ships is an optional overlay for the local user, adjusting the managers' quality and intensity; see *The control panel* in [Fixture Configuration Reference](Fixture-Configuration-Reference).
 
 One thing changed on purpose: a DMX fixture at full output is now half as bright as it was, because `maxIntensity` is defined on the same scale as a URP spot light's Intensity. On fixtures that looked right before, double `maxIntensity` or set `curveMod` to 1.

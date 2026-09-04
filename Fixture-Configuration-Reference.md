@@ -73,6 +73,7 @@ The AudioLink manager auto-discovers `_AudioTexture` from the global shader prop
 |---|---|
 | `quality` | What the package may spend: `Off`, `Standard` or `High`. See *Volumetric tuning* below and the quality table in [Architecture](Architecture). |
 | `prepassLayers` | Which layers keep their own colour, gloss and normal maps when lit. A layer left out is still lit, as a plain mid-grey surface. Defaults to everything. With a DMX manager and an AudioLink manager in one scene, the DMX manager draws the prepass for the cameras it renders and its mask applies there. |
+| `lightIntensity` | How bright the light every fixture casts is, all of them at once, on top of what each fixture is set to. 1 leaves the scene as authored. The beams follow it, since they are the same light seen in the haze; `volumetricIntensity` then scales the beams on their own. The control panel drives this for the local user. |
 | `contactShadowStrength` | Screen-space contact shadows, 0 to 1. Off at 0, which is the default: each fixture traces the depth buffer towards itself from every lit pixel, the most expensive term in the surface pass. Shadows come only from geometry the camera can see, within the level's trace distance. |
 | `secondaryCameraMode` | What cameras rendering into a texture get: `Match`, `Reduced` (default), `SurfaceOnly` or `Skip`. `Reduced` lights them one level below the scene, with `Standard` stepping down to a mirror-only `Low` level. The *Camera Selection* section of [Architecture](Architecture) has the table. |
 | `forceOwnNormals` | Draw VRSL's own normals prepass even where URP's could be read instead. Costs an opaque draw per camera; for diagnosing lit surfaces that look wrong in a way that changes with the camera angle. |
@@ -98,6 +99,16 @@ the level.
 To take the cones out of the air without touching the shader assignment, drop
 `volumetricIntensity` to 0, or set `quality` to `Off`, which also stops the pass being
 recorded and the targets being allocated.
+
+### The control panel
+
+`VRSL-LocalUIControlPanel` is an optional in-world panel for the local user, and nothing in
+a scene depends on it. It finds the scene's managers on start and adjusts `quality`,
+`volumetricIntensity`, `lightIntensity` and `disableStrobe` on them, each as a share of
+what the scene was authored to, and acts on the fixture materials for the body glow, the
+lens flares, the discoball and the lasers. Those materials are shared assets, so a change
+reaches every fixture using them. Nothing the panel sets leaves the local client. What
+each control on the panel does is in [Performance and Quality](Performance-and-Quality).
 
 ---
 

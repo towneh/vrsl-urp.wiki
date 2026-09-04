@@ -26,6 +26,28 @@ Everything else under **Volumetrics** on the manager, such as density, anisotrop
 
 A screen tile lights with up to 256 fixtures. Past that, the extra ones contribute nothing and the scene is not lit as it was built, and **Analyse This Scene** says when a rig is that dense from the current camera angle.
 
+## Letting visitors turn it down
+
+The **VRSL-LocalUIControlPanel** prefab is an in-world panel a visitor can adjust the lighting from. It is optional: the manager runs the scene on its own, and the panel is an overlay for the local user that never reaches other clients. Drop it in wherever people can walk up to it. On start it shows the quality the scene is set to and every slider sits at full, so adding it changes nothing until someone touches it.
+
+What each control does to what that visitor sees:
+
+| Control | What changes |
+|---|---|
+| **Master/Final Intensity** | Everything below at once. At zero the rig is dark and the room is lit by whatever else is in it. |
+| **Fixture Intensity** | How brightly the fixture bodies and lens flares glow. The light they cast is unaffected, so at zero the room is still lit by fixtures that look switched off. |
+| **Volumetric Intensity** | How strong the beams in the air are. At zero the beams are gone and the light landing on surfaces is untouched. Halfway is half of what the scene was set to, whatever that was. |
+| **Light Intensity** | How much light the fixtures cast on surfaces, avatars and props. The beams dim with it, since they are the same light seen in the haze. Halfway is half of what the scene was set to. |
+| **Disco Ball Intensity** | How bright the discoball's spots are. |
+| **Laser Intensity** | How bright the lasers are. |
+| **Bloom Intensity** | The bloom on the scene's example post-processing, where the scene has it. The slider hides itself otherwise. |
+| **Volumetrics: High / Standard / Off** | The manager's quality level, for both the DMX and AudioLink managers where a scene has both. *High* marches the beams more finely, *Standard* is what most scenes ship at, *Off* removes the beams and the contact shadows and keeps the surfaces lit. This is the control for a visitor whose frame rate is suffering. |
+| **DiscoBall: High / Low** | *High* blends the discoball's spots. *Low* dithers them, which is cheaper under MSAA and looks grainier up close. |
+| **Lens Flares: High / Low** | The same choice for the flares on blinders and flashers. |
+| **Toggle DMX Strobe** | Holds every strobing fixture fully on, for a visitor who would rather not have strobes. Reaches the cast light, the beams and the fixture bodies. Only shown when the scene has a DMX manager. |
+
+Each quality row on the panel has a lock on the prefab, so a world can pin one choice and leave the rest to the visitor.
+
 ## Measuring your scene
 
 **VRSL → URP → Performance → Analyse This Scene** needs no setup. It enters play mode and measures the scene at each quality level. It reports what the package costs in milliseconds, and what a lower level would give back. The form is "volumetrics are costing 4.2 ms of an 11.0 ms frame, and quality Off returns that". It also says whether the scene fits a refresh-rate budget at each level.
