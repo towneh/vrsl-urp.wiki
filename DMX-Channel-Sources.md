@@ -136,14 +136,14 @@ can feed the same decoder.
 
 ## Feeding it from Truss over OSC
 
-The same records can arrive without a stream. `truss-relay --osc <this machine>:12100`
+The same DMX can arrive without a stream. `truss-relay --osc <this machine>:12100`
 sends every record it builds to an OSC listener as well as into the video: one message,
-`/truss/dmx`, with the record as its single blob argument. The bytes are the record the
+`/truss/dmx`, with the record as its single blob argument. The payload is the one the
 stream carries, so the fixtures show what viewers would get, universes, ages and budget
-rotation included, and a VJ can check what they are sending with no encoder, ingest or
-player running. While an encoder is connected the lane carries exactly the records the
-stream carries, at the video's frame rate; with none it builds records from the desk's
-Art-Net on its own clock, 30 a second unless told otherwise.
+rotation included, and a VJ can check what they are sending with nothing else running.
+While an encoder is connected the lane carries the payload of every record the stream
+carries, at the video's frame rate; with none it builds records from the desk's Art-Net
+on its own clock, 30 a second unless told otherwise.
 
 ### Setting it up
 
