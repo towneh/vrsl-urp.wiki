@@ -35,7 +35,7 @@ values.
 The pieces:
 
 ```
-BasisMediaPlayer ──UserDataReceived──▶ BasisUserDataToVRSLDMX ──IVRSLDMXChannelSource──▶ VRSL_URPLightManager
+BasisMediaPlayer ──OnUserDataReceived──▶ BasisUserDataToVRSLDMX ──IVRSLDMXChannelSource──▶ VRSL_URPLightManager
    (raises every SEI user-data            (keeps Truss's UUID, verifies             (scatters the blocks into
     message, any UUID, at the              the record, hands over blocks)            the channel buffer)
     frame it belongs to)
