@@ -231,7 +231,7 @@ float VRSL_SpotAttenuation(float3 lightDir, float3 toLight, float cosInner,
 }
 ```
 
-`SampleGobo(goboIdx, spinAngle, posWS, lightPos, lightDir, cosOuter, emitterDepth)` derives light-space right/up from `lightDir`, projects the world point to light-space UV using `tan(halfAngle)` derived from the stored cosine, and samples `_VRSLGobos` (a `Texture2DArray` of all gobo slots packed at scene init). The UV projection uses the same virtual apex as `VRSL_SpotAttenuation` (`lightPos - lightDir × emitterDepth`) so the gobo mask tracks the widened cone instead of clamping back to the original cone radius. Spin phase is applied in radians directly to the UV — no `_Time` multiplication in the shader.
+`SampleGobo(goboIdx, spinAngle, posWS, lightPos, lightDir, cosOuter, emitterDepth)` derives light-space right/up from `lightDir`, projects the world point to light-space UV using `tan(halfAngle)` derived from the stored cosine, and samples `_VRSLGobos` (a `Texture2DArray` of all gobo slots packed at scene init). The UV projection uses the same virtual apex as `VRSL_SpotAttenuation` (`lightPos - lightDir × emitterDepth`) so the gobo mask tracks the widened cone instead of clamping back to the original cone radius. Spin phase is applied in radians directly to the UV, with no `_Time` multiplication in the shader.
 
 Henyey–Greenstein phase function (volumetric only):
 
