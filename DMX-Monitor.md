@@ -18,7 +18,7 @@ registered but never heard anything looks exactly like no source at all.
 The monitor separates those. It shows the values themselves, where they came from, and
 how long ago each universe was last heard from.
 
-It never writes a channel. That is deliberate — a diagnostic that can change the signal
+It never writes a channel. That is deliberate: a diagnostic that can change the signal
 can be the cause of the fault it is being used to chase.
 
 ## Play mode only
@@ -37,18 +37,18 @@ The top box names the path the fixtures are really reading:
 | `Video grid — CRT decode chain` | No channel source. The pixel grid drives the fixtures. |
 | A warning naming a registered source | The source is registered but publishing no universes, so the manager stopped publishing and the fixtures fell back to the grid. |
 
-That last one is the state worth having a tool for. From the lights it is indistinguishable
-from having no source in the scene at all.
+That last one is why the tool exists. From the lights it is indistinguishable from
+having no source in the scene at all.
 
 ## The views
 
-**Fixture** — 13 wide by 40 rows, VRSL's own packing. One row is one 13-channel fixture,
+**Fixture**: 13 wide by 40 rows, VRSL's own packing. One row is one 13-channel fixture,
 so a patch off by one shears diagonally across the whole page and is obvious at a glance.
 
-**Desk** — 32 wide by 16 rows. Channel numbers land on round boundaries, which makes a
+**Desk**: 32 wide by 16 rows. Channel numbers land on round boundaries, which makes a
 specific channel findable by eye.
 
-**Overview** — every universe at once, one row each. Use it to see which universes are
+**Overview**: every universe at once, one row each. Use it to see which universes are
 live before picking one to look at.
 
 The last eight addresses of each universe are padding: the decode grid is 13 wide, 512
@@ -72,7 +72,7 @@ own latch time and keeps climbing whether or not the values move.
 ## Hovering a cell
 
 The status bar names the universe and channel, the flat VRSL address, the value as both a
-byte and a normalised float, and — when a fixture is patched there — that fixture and what
+byte and a normalised float, and, when a fixture is patched there, that fixture and what
 the channel does for it. The role comes from the fixture's own layout, so a 5-channel
 static reports `dimmer / red / green / blue / strobe` and a 13-channel fixture reports the
 full pan / tilt / zoom / dimmer / strobe / RGB / gobo / smoothing set.
@@ -114,4 +114,4 @@ compatibility mode or nine-universe mode, so a grid authored either way will not
 correctly in the monitor. The window says so under the header whenever it is on the video
 path.
 
-The buffer path has no such limitation — the bytes are read directly.
+The buffer path has no such limitation: the bytes are read directly.

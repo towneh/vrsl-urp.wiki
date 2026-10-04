@@ -4,30 +4,30 @@ Setup and authoring for VRSL realtime lights on Unity 6 URP. For installation an
 
 This guide covers two paths:
 
-- **DMX** — fixtures driven by an Artnet/OSC signal through the existing CRT chain.
-- **AudioLink** — fixtures driven by AudioLink's audio analysis texture, no DMX needed.
+- **DMX**: fixtures driven by a desk's channel values, arriving as a video grid or as bytes (see [DMX Channel Sources](DMX-Channel-Sources)).
+- **AudioLink**: fixtures driven by AudioLink's audio analysis texture, no DMX needed.
 
-The two paths share most authoring concepts; differences are called out per section.
+The two paths share most authoring concepts; differences are noted per section.
 
 ---
 
 ## Quickstart
 
-The three URP-only shaders (`Hidden/VRSL-URP/DeferredLighting`, `Hidden/VRSL-URP/VolumetricLighting`, `Hidden/VRSL-URP/SurfaceProperties`) ship at `Runtime/Shaders/Surface/` inside this package. URP is a hard dependency, so the shaders compile unconditionally and the Light Manager menu utilities can resolve them via `Shader.Find` without any sample-import step.
+The three URP-only shaders (`Hidden/VRSL-URP/DeferredLighting`, `Hidden/VRSL-URP/VolumetricLighting`, `Hidden/VRSL-URP/SurfaceProperties`) ship at `Runtime/Shaders/Surface/` inside this package. URP is a hard dependency, so the shaders compile unconditionally and the Light Manager menu utilities resolve them via `Shader.Find`.
 
-VRSL never mutates URP asset / URP renderer asset settings — those belong to your project. It reads them in one place, `Validate Renderer Setup`, which reports what it finds and says what to change; making the change is yours. The realtime light path is implemented entirely through runtime pass injection and a VRSL-owned surface prepass, so it co-exists with whatever URP renderer configuration the project uses.
+VRSL never changes the URP asset or renderer asset settings; those belong to your project. It reads them in one place, `Validate Renderer Setup`, which reports what it finds and says what to change; making the change is yours. The realtime light path is implemented entirely through runtime pass injection and a VRSL-owned surface prepass, so it co-exists with whatever URP renderer configuration the project uses.
 
-Three menu utilities under `VRSL → URP` cover scene-level setup. All are idempotent — safe to re-run, and the third only ever reads.
+Three menu utilities under `VRSL → URP` cover scene-level setup. All are idempotent: safe to re-run, and the third only ever reads.
 
 | Menu | Effect |
 |---|---|
 | **VRSL → URP → Add Light Manager to Active Scene** | Creates a `VRSL URP Light Manager` GameObject in the active scene with the compute, light-cull, lighting, surface-properties and volumetric shader references assigned. |
 | **VRSL → URP → AudioLink Config → Setup AudioLink Realtime Lights in Scene** | Adds `VRStageLighting_AudioLink_RealtimeLight` to every AudioLink mover spotlight in the active scene and wires up pan/tilt transforms. |
-| **VRSL → URP → Validate Renderer Setup** | Reads the active pipeline asset, its renderers and the open scene, and reports which renderer each camera uses, the rendering and depth-priming modes, whether the prepass layer mask covers the layers your fixtures sit on, and any opaque shader here without both depth passes. **Read-only — it changes nothing.** |
+| **VRSL → URP → Validate Renderer Setup** | Reads the active pipeline asset, its renderers and the open scene, and reports which renderer each camera uses, the rendering and depth-priming modes, whether the prepass layer mask covers the layers your fixtures sit on, and any opaque shader here without both depth passes. **Read-only: it changes nothing.** |
 
 The managers inject their render passes at runtime via `RenderPipelineManager.beginCameraRendering`, so there is no `ScriptableRendererFeature` to add to the URP Renderer asset. This is what lets the package work in environments where users do not author the renderer asset (notably VRChat worlds, where the renderer is owned by the VRChat client).
 
-`VRSLSurfacePrepass` (enqueued automatically by the manager) captures the surface data the lighting pass shades against. Authored normals come from the same `DepthNormals` / `DepthNormalsOnly` shader tags URP's built-in depth-normals prepass uses, so any opaque shader with a URP `DepthNormals` pass (URP Lit / Poiyomi URP / lilToon URP / Mochie URP) contributes automatically; surfaces drawn by shaders without one fall back to depth-derivative normals. Albedo, smoothness and metallic come from a second draw using the `SurfaceProperties` shader as an override, which keeps each renderer's own material values — that is what lets a lit surface keep its texture colour. Third-party shader authors do not need to add anything VRSL-specific for either.
+`VRSLSurfacePrepass` (enqueued automatically by the manager) captures the surface data the lighting pass shades against. Authored normals come from the same `DepthNormals` / `DepthNormalsOnly` shader tags URP's built-in depth-normals prepass uses, so any opaque shader with a URP `DepthNormals` pass (URP Lit / Poiyomi URP / lilToon URP / Mochie URP) contributes automatically; surfaces drawn by shaders without one fall back to depth-derivative normals. Albedo, smoothness and metallic come from a second draw using the `SurfaceProperties` shader as an override, which keeps each renderer's own material values, and that is what lets a lit surface keep its texture colour. Third-party shader authors do not need to add anything VRSL-specific for either.
 
 The remainder of this document describes the per-fixture fields exposed in the inspectors.
 
@@ -35,7 +35,7 @@ The remainder of this document describes the per-fixture fields exposed in the i
 
 ## Manager Setup
 
-### DMX — `VRSL_URPLightManager`
+### DMX: `VRSL_URPLightManager`
 
 | Field | Asset |
 |---|---|
@@ -52,9 +52,9 @@ The remainder of this document describes the per-fixture fields exposed in the i
 | `goboTextures` | Optional `Texture2D[]` packed into a shared `Texture2DArray`; DMX channel +11 selects the slot. |
 | `discoballCubemap` | The dot pattern every `Discoball` fixture throws. The prefab carries the stock mirror-ball cubemap; empty means a discoball lights as a plain point light. |
 
-On enable the manager publishes its assigned DMX CRTs as the `_VRSLU_DMX*` shader globals that fixture-body surface shaders sample, so the manager alone drives both the render-pass lights and the fixture-body emissive — no separate control panel is needed to set those globals. It also forces each assigned `CustomRenderTexture` into Realtime update mode, so the decode chain keeps producing live data on its own.
+On enable the manager publishes its assigned DMX CRTs as the `_VRSLU_DMX*` shader globals that fixture-body surface shaders sample, so the manager alone drives both the render-pass lights and the fixture-body emissive, and no separate control panel is needed to set those globals. It also forces each assigned `CustomRenderTexture` into Realtime update mode, so the decode chain keeps producing live data on its own.
 
-### AudioLink — `VRSL_AudioLinkURPLightManager`
+### AudioLink: `VRSL_AudioLinkURPLightManager`
 
 | Field | Asset |
 |---|---|
@@ -114,13 +114,13 @@ each control on the panel does is in [Performance and Quality](Performance-and-Q
 
 ---
 
-## Fixture Authoring — Shared Fields
+## Fixture Authoring: Shared Fields
 
 These fields appear on both `VRStageLighting_DMX_RealtimeLight` and `VRStageLighting_AudioLink_RealtimeLight`:
 
 | Field | Notes |
 |---|---|
-| `fixtureType` | `MoverSpotlight`, `MoverWashlight`, `StaticBlinder`, `StaticParLight`, `StaticPointLight`, `Custom`. Drives inspector field visibility and sets the wash-vs-spot inner-cone ratio (wash 0.65 = flat-bright with long feather; spot/static 0.5 = falloff over the outer half). `StaticPointLight` emits omnidirectionally — the manager forces point mode for it and the inspector hides the spot, cone, pan/tilt, and gobo fields. |
+| `fixtureType` | `MoverSpotlight`, `MoverWashlight`, `StaticBlinder`, `StaticParLight`, `StaticPointLight`, `Discoball`, `Custom`. Drives inspector field visibility and sets the wash-vs-spot inner-cone ratio (wash 0.65 = flat-bright with long feather; spot/static 0.5 = falloff over the outer half). `StaticPointLight` emits omnidirectionally: the manager forces point mode for it and the inspector hides the spot, cone, pan/tilt, and gobo fields. `Discoball` is a point light whose dots come from the manager's cubemap; see [Fixtures](Fixtures). |
 | `maxIntensity` | Output at full DMX / full amplitude, on the same scale as a URP spot light's **Intensity** value. A fixture at full output with Final and Global Intensity at 1 matches a URP spot set to the same number, so you can calibrate against a reference light instead of by eye. |
 | `range` | Attenuation range in metres. |
 | `spotAngle` (AudioLink) / `minSpotAngle` & `maxSpotAngle` (DMX) | Outer cone angle in degrees. DMX channel +4 lerps between min and max. |
@@ -191,7 +191,7 @@ With `use5ChannelMode` enabled this collapses to the 5-channel static form (dimm
 | `enableAudioLink` | When enabled, intensity is driven by AudioLink amplitude. When disabled, the light runs at full `maxIntensity × finalIntensity` regardless — useful for static fixtures in the same scene. |
 | `band` | `Bass` / `LowMids` / `HighMids` / `Treble`. |
 | `delay` | History delay (0 = most recent, 127 = most delayed). Useful for chasing effects across a row of fixtures. |
-| `bandMultiplier` | Sensitivity multiplier — increase if amplitude reads too low for your audio levels. |
+| `bandMultiplier` | Sensitivity multiplier: increase it if amplitude reads too low for your audio levels. |
 | `colorMode` | `Emission` (fixed `emissionColor`), `ThemeColor0–3`, `ColorChord`, `ColorTexture` (modern, HSV-normalised), `ColorTextureTraditional` (raw sample). |
 | `emissionColor` | Active when `colorMode == Emission`. Author in HDR for bright fixtures. |
 | `textureSamplingCoordinates` | Active in `ColorTexture` modes — UV into `_AudioTexture` to read the colour from. |
@@ -223,7 +223,7 @@ For projects that retain the legacy `VRStageLighting_DMX_Static` / `VRStageLight
 
 Inherited fields render as read-only "(inherited)" widgets in the Realtime light inspector so the effective values stay visible at a glance.
 
-The supplied URP prefab variants ship without a Static sibling — the Realtime light is the sole authoring surface and drives the fixture body emissive directly via `fixtureShellRenderers`. Sibling-Static inheritance only applies when one is explicitly added.
+The supplied URP prefab variants ship without a Static sibling: the Realtime light is the sole authoring surface and drives the fixture body emissive directly via `fixtureShellRenderers`. Sibling-Static inheritance only applies when one is explicitly added.
 
 ---
 
@@ -236,14 +236,14 @@ Three things, if you are authoring a shader rather than configuring a project.
    depth test against a prepass, so a shader that wrote no depth there, or wrote
    different depth, is dropped from the frame entirely. Both passes, because URP runs
    one prepass or the other depending on whether anything in the frame has asked it for
-   a normals texture — screen-space ambient occlusion and screen-space decals both
-   do — and priming tests against whichever one ran. A shader carrying both is correct
+   a normals texture, which screen-space ambient occlusion and screen-space decals both
+   do, and priming tests against whichever one ran. A shader carrying both is correct
    in either project.
 2. **Whatever the forward vertex stage does, the depth passes must do too.** Pan and
    tilt rotation, cone width and range scaling, alpha clipping, and the collapse to
    degenerate geometry that hides a fixture at zero intensity all count. The package's
    own moving-head shaders declare their depth passes with the same defines, structs
-   and include chain as their forward pass for exactly this reason — copy that shape.
+   and include chain as their forward pass for exactly this reason; copy that shape.
 3. **No scene light is needed for depth.** It comes from the pipeline.
 
 `VRSL → URP → Validate Renderer Setup` is where to start. It names any opaque shader in
@@ -280,7 +280,7 @@ URP prefab variants ship under `Runtime/Prefabs/`:
 | `Runtime/Prefabs/DMX/Legacy Mode/DMX-13CH-URP-Fixtures/` | Manager prefab for legacy sector-mode patches |
 | `Runtime/Prefabs/DMX/*/5-Channel Statics/DMX-5CH-URP-Fixtures/` | DMX 5-channel static fixtures (par, blinder) |
 
-URP prefabs are standalone — they ship without the legacy `*_Static` sibling component and without the volumetric mesh GameObject. The Realtime light component is the sole authoring surface, and the volumetric pass renders the cone.
+URP prefabs are standalone: they ship without the legacy `*_Static` sibling component and without the volumetric mesh GameObject. The Realtime light component is the sole authoring surface, and the volumetric pass renders the cone.
 
 ---
 

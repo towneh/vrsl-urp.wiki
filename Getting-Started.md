@@ -23,7 +23,7 @@ If you have cloned the repository, point `Packages/manifest.json` at the folder 
 "town.mr.vrsl-urp": "file:C:/path/to/vrsl-urp"
 ```
 
-Nothing needs adding to your URP renderer, because the package injects its render passes at runtime and never edits your pipeline asset. After you install, it is worth running **VRSL → URP → Validate Renderer Setup** once. It reads your pipeline asset and the open scene and reports, in plain terms, whether anything on your side needs to change, and it only reads.
+Nothing needs adding to your URP renderer, because the package injects its render passes at runtime and never edits your pipeline asset. After you install, run **VRSL → URP → Validate Renderer Setup** once. It reads your pipeline asset and the open scene and reports, in plain terms, whether anything on your side needs to change, and it only reads.
 
 ## See it working first
 
@@ -51,7 +51,7 @@ The AudioLink scene lights up as soon as audio plays. The DMX scenes stay dark u
 
 ## Tell whether it is working
 
-Select the manager in play mode, right-click the component header and run **VRSL Diagnostics**. It prints one block in the Console that answers four questions: whether the shaders compiled, whether the decode produced fixture data, whether the tile cull keeps it, and whether the surface prepass feeds the surfaces. It also says what the beams took. Most faults in a lighting pipeline look identical from outside, so this is the first thing worth reading when a scene is dark.
+Select the manager in play mode, right-click the component header and run **VRSL Diagnostics**. It prints one block in the Console that answers four questions: whether the shaders compiled, whether the decode produced fixture data, whether the tile cull keeps it, and whether the surface prepass feeds the surfaces. It also says what the beams took. Most faults in a lighting pipeline look identical from outside, so read it first when a scene is dark.
 
 For DMX, open **VRSL → URP → DMX Config → DMX Monitor**. It shows every channel of a universe live. It names which of the two DMX paths the fixtures read, and how long ago each universe was last heard from. A patch that is off by one is obvious there and invisible in the lit scene.
 

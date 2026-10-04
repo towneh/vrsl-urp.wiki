@@ -1,8 +1,8 @@
 # DMX Channel Sources
 
 How DMX reaches the fixtures as bytes rather than as a video frame, how to feed it
-from a Basis media player carrying DMX inside the stream, how to frame a grid that
-arrives as picture, and how to write a source of your own.
+from a Basis media player carrying DMX inside the stream or from Truss over OSC, how
+to frame a grid that arrives as picture, and how to write a source of your own.
 
 ## The two DMX paths
 
@@ -48,8 +48,8 @@ it the components are `[Cilboxable]` and can be used from sandboxed world script
 without it they are plain components for a scene-owned player.
 
 1. A `BasisMediaPlayer` showing the stream, set up as for any other source.
-2. `BasisUserDataToVRSLDMX` (menu: *VRSL-URP / Basis SEI DMX Source*) on any
-   GameObject, with **Player** pointing at that player.
+2. `BasisUserDataToVRSLDMX` (menu: *VRSL → URP → DMX Config → Add Basis DMX Record
+   Source (SEI)*) on any GameObject, with **Player** pointing at that player.
 3. A `VRSL_URPLightManager` in the scene. The component registers itself as the
    manager's channel source when enabled and clears the registration when disabled.
 4. Fixtures patched as usual. Universes are addressed the way a desk counts them:
@@ -73,7 +73,7 @@ What to read when checking it works:
 | `LastHeader` | The outer frame of the most recent decoded record: sequence, frame index, send time, carrier. |
 | `UniverseCount` | What the manager is sized for right now. |
 
-### Behaviour worth knowing
+### What to expect
 
 - **Values are absolute**, so a dropped or late record is corrected as soon as a
   later record carries the affected slots again; nothing accumulates. How soon that
@@ -169,7 +169,7 @@ lighting. `RecordsDecoded`, `RecordsDropped`, `LastResult`, `LastHeader` and
 `UniverseCount` read as they do on the Basis source; `DatagramsReceived`,
 `DatagramsIgnored`, `Listening` and `LastError` are this source's own.
 
-### Behaviour worth knowing
+### What to expect
 
 - **Only one message shape is read.** A bundle, a message under another address or with
   another argument type, or something that is not OSC at all is counted as ignored and
@@ -293,13 +293,13 @@ between the desk and the fixture is allowed to do to the data.
 
 ### Where the grid loses data, precisely
 
-Worth knowing before treating a grid reading as the value a desk sent.
+Three things stand between a grid reading and the value a desk sent.
 
 **TV range does not hold 256 values.** A normal encode carries luma in 16 to 235,
 which is 220 levels for 256 DMX values, so some values are not distinguishable
 once encoded and a channel reads back up to a unit or two low. Tagging the stream
-PC range round trips exactly, but only on a decoder that honours the tag, which is
-worth establishing before relying on it.
+PC range round trips exactly, but only on a decoder that honours the tag, so check
+that before relying on it.
 
 **Colour space will curve the values if any stage disagrees.** The grid is data
 wearing a picture's clothes. Sampling an sRGB source into a linear target in linear
@@ -338,8 +338,7 @@ reads the texture. `BasisVideoRenderTextureOutput` is not a channel source at al
 it only writes the RAW grid RT, so with both hooked up the picture path keeps
 running and nothing reads it.
 
-That holds **whether or not any records have arrived**, which is the part worth
-knowing. `BasisUserDataToVRSLDMX` reports at least `minimumUniverses` from the
+That holds **whether or not any records have arrived**. `BasisUserDataToVRSLDMX` reports at least `minimumUniverses` from the
 moment it is enabled, so the manager allocates that many universes and the channel
 count never falls to zero. On a path that re-encodes the video, where no record ever
 arrives, the buffer is a block of zeros and the fixtures read it: **the rig goes dark

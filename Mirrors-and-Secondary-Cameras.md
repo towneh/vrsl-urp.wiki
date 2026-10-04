@@ -25,4 +25,4 @@ A stream camera or a spectator view renders into a texture but is not a mirror. 
 
 ## Choosing
 
-`Reduced`, the default, is a reasonable place to start. If mirrors are still the largest cost in **Analyse This Scene**, `SurfaceOnly` is worth trying: the room still looks lit in the mirror, and the beams are the part people tend to notice least there. `Match` suits a mirror that is part of the look, and `Skip` suits one that never sees the rig.
+`Reduced`, the default, is a reasonable place to start. If mirrors are still the largest cost in **Analyse This Scene**, try `SurfaceOnly`: the room still looks lit in the mirror, and the beams are the part people tend to notice least there. `Match` suits a mirror that is part of the look, and `Skip` suits one that never sees the rig.

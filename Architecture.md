@@ -25,10 +25,7 @@ All of it is injected at runtime from the manager, so no renderer feature is nee
 | Camera selection | You have mirrors or camera props |
 | Known limitations | Before filing an issue |
 
----
-VRSL's URP path drives genuine scene illumination from the same fixture data the volumetric beams already use. Surface lighting and the visible cone are layered into one render-graph pipeline reading a single GPU-resident light buffer.
-
-This document is the architecture and tuning reference. For setup steps and per-fixture authoring, see [Fixture Configuration Reference](Fixture-Configuration-Reference).
+For setup steps and per-fixture authoring, see [Fixture Configuration Reference](Fixture-Configuration-Reference).
 
 ---
 
@@ -40,9 +37,9 @@ This document is the architecture and tuning reference. For setup steps and per-
 | Universal Render Pipeline | 17.0 |
 | AudioLink (AudioLink path only) | installed and active in the scene |
 
-The pipeline lives in the `Towneh.VRSL.URP` assembly, which targets URP ≥17.0 (Unity 6) unconditionally — URP is a hard dependency of this package. The DMX CRT decode chain is shared with the volumetric mesh shaders; AudioLink scenes can run without GridReader or any DMX source.
+The pipeline lives in the `Towneh.VRSL.URP` assembly, which targets URP ≥17.0 (Unity 6) unconditionally: URP is a hard dependency of this package. The DMX CRT decode chain is shared with the volumetric mesh shaders; AudioLink scenes can run without GridReader or any DMX source.
 
-The two managers (`VRSL_URPLightManager` for DMX, `VRSL_AudioLinkURPLightManager` for AudioLink) inject their render passes at runtime by subscribing to `RenderPipelineManager.beginCameraRendering` and calling `EnqueuePass` directly on each camera's `ScriptableRenderer`. There is no `ScriptableRendererFeature` to add to the URP Renderer asset — the package works without any renderer-asset authoring step.
+The two managers (`VRSL_URPLightManager` for DMX, `VRSL_AudioLinkURPLightManager` for AudioLink) inject their render passes at runtime by subscribing to `RenderPipelineManager.beginCameraRendering` and calling `EnqueuePass` directly on each camera's `ScriptableRenderer`. There is no `ScriptableRendererFeature` to add to the URP Renderer asset, so the package works without any renderer-asset authoring step.
 
 Surface data comes through a VRSL-owned prepass (`VRSLSurfacePrepass`) that renders opaque scene geometry into non-MSAA RTs, twice at most:
 
@@ -110,7 +107,7 @@ Per-fixture config (StructuredBuffer)
         │
         ▼ [AfterRenderingOpaques, immediately after surface lighting]
 [VOLUMETRIC — VRSLVolumetricLighting.shader]
-  Half-res raymarched in-scattering by default; full-res additive available.
+  Half-resolution raymarched in-scattering, upsampled bilaterally onto the frame.
   Reads the same VRSLLightData buffer the surface pass produces; cones are
   screen-space depth-occluded against on-screen geometry.
 ```
@@ -131,7 +128,7 @@ The DMX column describes the CRT chain. With a channel source assigned (see
 [DMX Channel Sources](DMX-Channel-Sources)) the same values arrive as bytes in a GPU
 channel buffer and the chain is bypassed; the Basis integration is one such source.
 
-The AudioLink CPU cost per frame is `N × 112 bytes` uploaded as one `GraphicsBuffer.SetData` call — well within typical SetData latency for any practical fixture count. There is no GPU→CPU readback in either path; the AudioLink and DMX textures stay GPU-resident.
+The AudioLink CPU cost per frame is `N × 112 bytes` uploaded as one `GraphicsBuffer.SetData` call, well within typical SetData latency for any practical fixture count. There is no GPU→CPU readback in either path; the AudioLink and DMX textures stay GPU-resident.
 
 ---
 
@@ -139,7 +136,7 @@ The AudioLink CPU cost per frame is `N × 112 bytes` uploaded as one `GraphicsBu
 
 All struct fields use `float4` rather than `float3` to guarantee identical layout between C# `[StructLayout(Sequential)]` and HLSL `StructuredBuffer` across all platforms.
 
-### VRSLFixtureConfig (DMX) — 128 bytes, 8 × float4
+### VRSLFixtureConfig (DMX), 128 bytes, 8 × float4
 
 | Field | Contents |
 |---|---|
@@ -152,7 +149,7 @@ All struct fields use `float4` rather than `float3` to guarantee identical layou
 | `tiltSettings` | x = maxMinTilt (deg), y = tiltOffset (deg), z = invertTilt (0/1), w = enableGobo (0/1) |
 | `extras` | x = emitterDepth (m), y = use5ChannelMode (0/1), zw = reserved |
 
-### VRSLALFixtureConfig (AudioLink) — 112 bytes, 7 × float4
+### VRSLALFixtureConfig (AudioLink), 112 bytes, 7 × float4
 
 | Field | Contents |
 |---|---|
@@ -164,7 +161,7 @@ All struct fields use `float4` rather than `float3` to guarantee identical layou
 | `emissionColor` | xyz = linear RGB (used when colorMode == 0), w = unused |
 | `reserved` | x = gobo array index (-1 = none), y = gobo spin speed, zw = textureSamplingCoordinates UV (used when colorMode == 6 or 7) |
 
-### VRSLLightData — 64 bytes, 4 × float4 (shared)
+### VRSLLightData, 64 bytes, 4 × float4 (shared)
 
 Compute pass output, surface and volumetric pass input.
 
@@ -181,9 +178,9 @@ four `float4` instead of five. Read them through the accessors in
 
 | Accessor | Source |
 |---|---|
-| `VRSL_LightType(light)` | `directionAndType.w`, low bit — 0 = spot, 1 = point |
+| `VRSL_LightType(light)` | `directionAndType.w`, low bit: 0 = spot, 1 = point |
 | `VRSL_GoboIndex(light)` | `directionAndType.w` above the low bit, biased by one so -1 (no gobo) survives |
-| `VRSL_IsActive(light)` | `colorAndIntensity.w > 0` — a fixture emitting nothing is written with zero intensity, so no separate flag is needed |
+| `VRSL_IsActive(light)` | `colorAndIntensity.w > 0`: a fixture emitting nothing is written with zero intensity, so no separate flag is needed |
 
 Both packed values are small integers, which floats represent exactly, so the packing is
 lossless. Packing them as halves instead would have quantised the spin phase and stippled
@@ -251,18 +248,18 @@ float VRSL_HenyeyGreenstein(float cosTheta, float g)
 
 ## Compute Pass Details
 
-### DMX — `VRSLDMXLightUpdate.compute`
+### DMX: `VRSLDMXLightUpdate.compute`
 
 One thread per fixture, 64 threads/group. Per fixture:
 
 1. Read `VRSLFixtureConfig` from the StructuredBuffer.
-2. Sample DMX channels — `GetDMXValue(absChannel + offset, _DMXTex)` ports the legacy `getValueAtCoords()` function exactly, including the empirical UV offsets (`-0.015`, `-0.001915`) and the 13th-channel correction table for ranges 90–101, 160–205, 326–404, 676–819, ≥1339.
+2. Sample DMX channels: `GetDMXValue(absChannel + offset, _DMXTex)` ports the legacy `getValueAtCoords()` function exactly, including the empirical UV offsets (`-0.015`, `-0.001915`) and the 13th-channel correction table for ranges 90–101, 160–205, 326–404, 676–819, ≥1339.
 3. If `enablePanTilt`, decode pan and tilt (coarse + optional fine) and apply Rodrigues rotation: tilt around the fixture's world-space local +X axis first, then pan around the base forward.
-4. Cone width — `outerHalf = lerp(spotAngles.w, spotAngles.y, ch+4)`, `innerHalf = outerHalf × spotAngles.x` (the inner-to-outer ratio). Tracks dynamic cone-width zoom while preserving the inner cone's character.
+4. Cone width: `outerHalf = lerp(spotAngles.w, spotAngles.y, ch+4)`, `innerHalf = outerHalf × spotAngles.x` (the inner-to-outer ratio). Tracks dynamic cone-width zoom while preserving the inner cone's character.
 5. Sample the SpinnerTimer CRT for accumulated gobo spin phase.
 6. Write `VRSLLightData` with `spotParams.z = emitterDepth` (from `extras.x`), the light type and gobo slice packed into `directionAndType.w`, and `colorAndIntensity.w` set to 0 when the fixture emits nothing so the readers skip it.
 
-### AudioLink — `VRSLAudioLinkLightUpdate.compute`
+### AudioLink: `VRSLAudioLinkLightUpdate.compute`
 
 Same shape, but direction comes pre-supplied in the config (no Rodrigues), and the data source is `_AudioTexture`. Integer `Load()` is used rather than bilinear sampling because each AudioLink texel encodes discrete data. Color sampling honours `colorMode`:
 
@@ -279,7 +276,7 @@ Gobo spin is integrated on the GPU each frame: `spinPhase = fmod(spinSpeed × _V
 
 `VRSLDeferredLighting.shader`, full-screen triangle, `Blend One One` over the active colour target.
 
-- Three vertices generated entirely from `SV_VertexID` — no vertex buffer.
+- Three vertices generated entirely from `SV_VertexID`, so no vertex buffer.
 - World position reconstructed via `ComputeWorldSpacePosition(uv, rawDepth, UNITY_MATRIX_I_VP)`.
 - Surface normal sampled from `_VRSLNormalsTexture` (written by `VRSLSurfacePrepass` at `AfterRenderingPrePasses`). On pixels where the prepass wrote no normal, which is any surface drawn by a shader with no URP `DepthNormals` pass, the shader falls back to `normalize(cross(ddy(posWS), ddx(posWS)))` so those surfaces still pick up VRSL light, just faceted to the underlying tessellation rather than smooth-shaded.
 - Per-pixel loop over the tile's light list (see *Tiled light culling*), evaluating each through URP's BRDF.
@@ -340,7 +337,7 @@ Metallic and smoothness come from the material's metallic-smoothness map where i
 
 An override shader replaces the material's shader outright, which is what reaches albedo on shaders VRSL knows nothing about, but it also means any visibility decision made *inside* that shader never runs here. Poiyomi's UV Tile Discard is the clearest case: in its default Vertex mode it returns NaN from the vertex program, collapsing the triangle in the passes that feed `_CameraDepthTexture`, while the prepass, running VRSL's shader rather than Poiyomi's, draws the geometry as though it were there. The lighting pass would then take position from the camera's depth (the surface behind) and albedo from the prepass (the hidden avatar), and the discarded shape would reappear as lit colour on whatever stood behind it.
 
-The prepass therefore publishes its depth as `_VRSLSurfaceDepthTexture`, and `VRSL_SurfaceDataCovers` in `VRSLSurfaceBRDF.hlsl` drops the albedo read wherever that disagrees with the camera's depth, falling through to the neutral dielectric. The comparison is in linear eye space against a tolerance proportional to viewing distance: raw depth precision is far from uniform, and the two values come from different shader compilations of the same transform, so they agree closely rather than bit-exactly. Custom alpha clips and vertex displacement produce the same mismatch and are covered by the same check — a displaced material lights as neutral grey rather than as a ghost offset from the mesh.
+The prepass therefore publishes its depth as `_VRSLSurfaceDepthTexture`, and `VRSL_SurfaceDataCovers` in `VRSLSurfaceBRDF.hlsl` drops the albedo read wherever that disagrees with the camera's depth, falling through to the neutral dielectric. The comparison is in linear eye space against a tolerance proportional to viewing distance: raw depth precision is far from uniform, and the two values come from different shader compilations of the same transform, so they agree closely rather than bit-exactly. Custom alpha clips and vertex displacement produce the same mismatch and are covered by the same check: a displaced material lights as neutral grey rather than as a ghost offset from the mesh.
 
 The opaque and alpha-test queues are drawn as separate renderer lists against separate passes, so an opaque material whose base map stores non-colour data in alpha is never clipped against a stale `_Cutoff`.
 
@@ -357,7 +354,7 @@ first step so the fixed step size reads as grain rather than banding.
 
 What it does and does not cover matters:
 
-- **Covers** near-field occlusion the camera can see — an avatar in a beam shadowing the
+- **Covers** near-field occlusion the camera can see: an avatar in a beam shadowing the
   floor at its feet, a prop shadowing the surface it stands on.
 - **Does not cover** anything off screen, or beyond the level's trace distance. A wall between a
   fixture and a surface across the room casts nothing, and an occluder just outside the
@@ -379,7 +376,7 @@ nothing.
 
 ### Tiled light culling
 
-`VRSLLightCull.compute` runs one thread group per 16×16 screen tile per eye. Each group builds its tile's world-space frustum from the same inverse view-projection the fullscreen shaders reconstruct with, tests every active light's bounding sphere against it, and writes the survivors into `_VRSLTileLightIndices` — one run of `MaxLightsPerTile + 1` uints per tile, 257 at the current cap, the first holding the count.
+`VRSLLightCull.compute` runs one thread group per 16×16 screen tile per eye. Each group builds its tile's world-space frustum from the same inverse view-projection the fullscreen shaders reconstruct with, tests every active light's bounding sphere against it, and writes the survivors into `_VRSLTileLightIndices`: one run of `MaxLightsPerTile + 1` uints per tile, 257 at the current cap, the first holding the count.
 
 Both fullscreen passes then iterate the tile's list rather than the whole fixture buffer. The volumetric pass gains the most: a view ray stays inside its screen tile for its whole length, so the list is resolved once and serves every light that pixel marches, rather than each pixel walking every fixture in the scene.
 
@@ -404,7 +401,7 @@ Both stages matter, and for different reasons.
 
 Stage 1 decouples step size from scene depth. A shared march divides the step budget across the whole ray, so its step size is set by whatever geometry sits behind the beam rather than by the beam. A cone a few metres away with a wall thirty metres behind it would be crossed in one or two steps.
 
-Stage 2 is what makes the sample budget actually land in the light. A sphere is a poor proxy for a cone: at 20 m range the chord runs to 40 m, it contains the entire backward hemisphere, and everything outside the beam angle. A ray crossing a beam near the lens covers well under a metre of lit space, so without this the great majority of steps sample dark and the few inside carry the whole result. That is large per-pixel quadrature error, and the jitter cannot hide error of that size — it only reshapes it into whatever pattern the dither itself carries, which is how it surfaces visually. The effect is worst near a fixture head, where the cone is narrowest relative to its sphere.
+Stage 2 is what makes the sample budget actually land in the light. A sphere is a poor proxy for a cone: at 20 m range the chord runs to 40 m, it contains the entire backward hemisphere, and everything outside the beam angle. A ray crossing a beam near the lens covers well under a metre of lit space, so without this the great majority of steps sample dark and the few inside carry the whole result. That is large per-pixel quadrature error, and the jitter cannot hide error of that size: it only reshapes it into whatever pattern the dither itself carries, which is how it surfaces visually. The effect is worst near a fixture head, where the cone is narrowest relative to its sphere.
 
 `VRSL_NarrowSpanToCone` relies on a cone nappe being convex, so a ray meets it in exactly one interval. The quadratic supplies the surface crossings; midpoint tests select which sub-interval is inside. That avoids case analysis on root signs and puts the ray-parallel-to-surface degeneracy on the same path as the general case. It projects from the same virtual apex as `VRSL_SpotAttenuation`, so the marched span matches the cone the attenuation lights.
 
@@ -430,7 +427,7 @@ The test is conservative by construction: it marches lights it need not and neve
 
 The threshold, `VRSL_VOL_MIN_CONTRIB` in the volumetric shader, is in the units the pixel is written in: linear radiance after density, span, tint and the global intensity have been applied. That is what lands in the frame, so it holds whatever range a rig's decoded intensities run to. 1/4096 is under one 8-bit step at black. It is a compile-time constant and zero switches the test off without touching anything else.
 
-Two consequences worth knowing:
+Two consequences follow:
 
 - Density noise (`_VRSL_VOLUMETRIC_NOISE`) is sampled per light rather than once per shared step, so each beam's haze follows its own sample positions. Where cones overlap that is one texture fetch per light per step.
 - Each light's step size differs, and the accumulation weights by that light's own `stepSize`, so overlapping cones still sum to the same result as marching them together.
@@ -477,7 +474,7 @@ Two details of the upsample are load-bearing rather than incidental:
 
 The raymarch offsets each pixel's step phase with interleaved gradient noise. The dither has to decorrelate in both screen axes: a Weyl lattice, `frac(a*x + b*y)`, has straight diagonal iso-value contours, so every pixel along one diagonal receives the same phase and residual stepping streaks rather than breaking up. An offset from `_VRSLVolTime` decorrelates across frames so motion averages the residual out.
 
-Note that a dither only conceals quadrature error while that error is small. If stepping is visible as a *structured* pattern rather than fine grain, the sample budget is landing in the wrong place — check the march span before reaching for the dither or the step count.
+Note that a dither only conceals quadrature error while that error is small. If stepping is visible as a *structured* pattern rather than fine grain, the sample budget is landing in the wrong place: check the march span before reaching for the dither or the step count.
 
 A suspected upsample artefact is told from a march artefact by reading the half-resolution target in a frame capture: an artefact present there is in the march, one that appears only in the composite is in passes 0 or 2.
 
@@ -485,8 +482,8 @@ A suspected upsample artefact is told from a march artefact by reading the half-
 
 `multi_compile _ _VRSL_VOLUMETRIC_NOISE` toggles between two variants:
 
-- **Off** (clean) — uniform `volumetricDensity` per step.
-- **On** (modulated) — density is multiplied by a 3D value noise sampled in world space and drifting vertically on `_VRSLVolTime`, the clock the manager passes in as `VolumetricTime`. The volumetric pass sets the keyword on the volumetric material each frame from the manager flag, so disabling fully removes the noise code from the active variant.
+- **Off** (clean): uniform `volumetricDensity` per step.
+- **On** (modulated): density is multiplied by a 3D value noise sampled in world space and drifting vertically on `_VRSLVolTime`, the clock the manager passes in as `VolumetricTime`. The volumetric pass sets the keyword on the volumetric material each frame from the manager flag, so disabling fully removes the noise code from the active variant.
 
 The raymarch never reads `_Time.y`. Its dither phase and the haze scroll both run on `_VRSLVolTime`, which the manager fills with seconds since level load, so every camera in a frame sees one value and a capture that has to be repeatable can hold it through the manager's `VolumetricTimeOverride`. The test rig's freeze does exactly that: at the step floor of four the dither reaches the quantised output on a few grazing pixels, and two captures at different frames would otherwise differ by one 8-bit step on them.
 
@@ -509,11 +506,11 @@ density *= max(unity_FogParams.x, 0.0);
 tint    *= unity_FogColor.rgb;
 ```
 
-A URP VolumeProfile then drives shaft brightness and tint globally — turn fog up, beams brighten; turn fog off, beams suppress.
+A URP VolumeProfile then drives shaft brightness and tint globally: turn fog up and the beams brighten; turn fog off and the beams go.
 
 ### Occlusion
 
-Screen-space only. The raymarch terminates at `_CameraDepthTexture` per pixel, so on-screen geometry, avatars, and props correctly silhouette out of the cone. Off-screen occluders (an avatar in the beam viewed from the side) do not cast a darkened wedge through the rest of the volume — that requires a per-fixture shadowmap, deliberately deferred for cost reasons (see *Known Limitations*).
+Screen-space only. The raymarch terminates at `_CameraDepthTexture` per pixel, so on-screen geometry, avatars, and props correctly silhouette out of the cone. Off-screen occluders (an avatar in the beam viewed from the side) do not cast a darkened wedge through the rest of the volume. That needs a per-fixture shadow map, which is deferred for cost (see *Known Limitations*).
 
 ### Per-fixture emitter depth
 
@@ -552,10 +549,10 @@ correct either way, in Forward and Forward+.
 
 **Whether priming runs with MSAA on depends on the URP a project ships.** Stock URP
 requires a single-sample target for it, so a renderer set to `Forced` with MSAA above 1x
-renders as though priming were `Disabled` — as it does under Deferred, on a camera that
+renders as though priming were `Disabled`, as it does under Deferred, on a camera that
 is not the first to write depth, and on WebGL. A project vendoring its own URP may have
 removed that condition, and then priming really is running on a multisampled camera.
-Both are worth knowing before concluding a shader is fine: on stock URP a depth pass that
+Know both before concluding a shader is fine: on stock URP a depth pass that
 disagrees with its forward pass costs nothing on an MSAA target and takes the geometry
 away the moment somebody turns MSAA off. And on a URP that primes with MSAA, anything
 that asks for `ScriptableRenderPassInput.Normal` on that camera fails the whole frame,
@@ -565,20 +562,19 @@ will take the camera down on its own.
 
 **A custom opaque shader has to hold up its end.** With priming on, URP renders a depth
 prepass and then draws opaque geometry with an `Equal` depth test. Any shader whose
-depth passes do not reproduce its forward pass exactly is culled from the frame — not
-drawn wrong, drawn not at all. So a shader rendering in the opaque queue range needs
+depth passes do not reproduce its forward pass exactly is culled from the frame: not
+drawn wrong, not drawn at all. So a shader rendering in the opaque queue range needs
 `DepthOnly` and `DepthNormals` passes whose vertex stage matches its forward one,
 including any vertex displacement, alpha clipping, or conditional collapse to
 degenerate geometry. Both of them: URP runs one prepass or the other depending on
-whether anything in the frame has asked it for a normals texture — screen-space
-ambient occlusion and screen-space decals both do — and priming tests against
+whether anything in the frame has asked it for a normals texture, which screen-space
+ambient occlusion and screen-space decals both do, and priming tests against
 whichever one ran, so a shader with only `DepthOnly` is fine until the project turns
 SSAO on. That is a URP requirement rather than a VRSL one; every shader this package
 ships already satisfies it.
 
 The symptom when one does not is a fixture body that disappears, which reads as a
-culling or LOD fault rather than a depth one — so it is worth checking rather than
-guessing. **`VRSL → URP → Validate Renderer Setup`** reports the priming mode, whether
+culling or LOD fault rather than a depth one, so check rather than guess. **`VRSL → URP → Validate Renderer Setup`** reports the priming mode, whether
 the prepass layer mask covers the layers your fixtures are on, and any VRSL shader in
 the open scene that draws opaque without both depth passes.
 
@@ -586,10 +582,10 @@ the open scene that draws opaque without both depth passes.
 
 All passes use the Unity 6 Render Graph API (`RecordRenderGraph`). Resources are imported into the graph as `BufferHandle` / `TextureHandle` with explicit `AccessFlags`, letting URP insert the correct GPU memory barriers and validate dependencies at compile time.
 
-A few Unity 6-specific requirements are worth flagging for contributors:
+Unity 6 requirements for contributors:
 
 - Raster passes that call `cmd.SetGlobalBuffer` / `cmd.SetGlobalInteger` / `cmd.SetGlobalTexture` must declare `builder.AllowGlobalStateModification(true)` before `SetRenderFunc`, or Unity throws `InvalidOperationException: Modifying global state from this command buffer is not allowed`.
-- `ConfigureInput` is called on each pass instance before `EnqueuePass` — for the runtime-injection path this happens inside the manager's `beginCameraRendering` callback per camera. URP reads the flags during enqueue and schedules the depth-texture copy and depth-normals prepass automatically.
+- `ConfigureInput` is called on each pass instance before `EnqueuePass`; for the runtime-injection path this happens inside the manager's `beginCameraRendering` callback per camera. URP reads the flags during enqueue and schedules the depth-texture copy and depth-normals prepass automatically.
 - `Texture2DArray` resources (the gobo wheel) are bound via `Shader.SetGlobalTexture` in the manager's per-camera callback rather than inside the render graph itself, since the graph only accepts `TextureHandle`.
 
 ---
@@ -598,19 +594,19 @@ A few Unity 6-specific requirements are worth flagging for contributors:
 
 - **Per-frame CPU cost is bounded.** DMX uploads the config once at setup and on `MarkConfigDirty()`; AudioLink uploads `N × 112 bytes` per frame. `VRStageLighting_DMX_RealtimeLight.OnValidate` raises a static `ConfigChanged` event the DMX manager subscribes to, so inspector tweaks propagate to the GPU on the next `LateUpdate` without authors needing to call `MarkConfigDirty` themselves. No per-fixture CPU decode; no `Light` component writes; no `MaterialPropertyBlock` push per cone.
 - **No GPU→CPU readback** in either path.
-- **No shadow pass penalty.** Bypassing Unity's `Light` component means URP does not generate per-light shadow atlases — the architectural choice that makes 100+ fixtures feasible. URP's per-light shadow atlas at scale is the dominant cost in the equivalent `Light`-component approach (one full scene redraw per shadow-casting spot, six per point light).
+- **No shadow pass penalty.** Bypassing Unity's `Light` component means URP does not generate per-light shadow atlases, which is the choice that makes 100+ fixtures feasible. URP's per-light shadow atlas at scale is the dominant cost in the equivalent `Light`-component approach (one full scene redraw per shadow-casting spot, six per point light).
 - **Per-pixel light cost scales with lights-per-tile, not fixture count.** The tile cull is what bounds it; without `lightCullShader` assigned, both fullscreen passes fall back to iterating every fixture on every pixel, and the volumetric pass tests a march span for each one.
 - **Geometry cost is the surface prepass.** Up to two extra opaque draws per camera: one where URP's depth-normals prepass is read instead of drawn (see *Where the normals come from*), which on a depth-primed single-sample camera is the common case. One manager draws it however many are active. In a scene whose opaque cost is dominated by avatars this is the term that grows with occupancy rather than with rig size.
 - **The decode compute is negligible.** One workgroup per 64 fixtures, well under 1 ms at any practical fixture count.
 
-No measured sweep is published with the package. The `RealtimeLightProfiling` sample builds a deterministic scene for one; run it before tuning anything above.
+**VRSL → URP → Performance → Run Standard Sweep** and **Build Sweep Player** measure a fixed matrix, in the editor or in a built player with a real GPU clock; the measured runs live with the performance programme rather than in the package. Run one before tuning anything above.
 
 ---
 
 ## Camera Selection
 
 VRSL decides per camera whether to inject its passes, entirely from what the package
-already owns — no host cooperation and no assumptions about how the surrounding
+already owns: no host cooperation and no assumptions about how the surrounding
 application configures its cameras.
 
 Always skipped, regardless of settings:
@@ -626,7 +622,7 @@ decoded channel values. The failure surfaces as nonsense DMX rather than as a re
 fault, which makes it expensive to trace.
 
 Everything else is governed by `secondaryCameraMode` on the manager, which covers cameras
-that render into a texture rather than to the player's view — mirrors, portals, camera props.
+that render into a texture rather than to the player's view: mirrors, portals, camera props.
 Each one runs the whole light path again (the prepass, the cull, the lighting pass and the
 raymarch are all view-dependent), so this is the control that decides what a world with
 mirrors pays:
@@ -651,13 +647,12 @@ at, and the benchmark rows carry it for the camera they measured.
 
 ## Known Limitations
 
-- **No shadow casting beyond the near field.** This pipeline bypasses Unity's `Light` component to avoid the per-light shadow atlas cost, so a fixture lights every surface within range regardless of what stands between them. Screen-space contact shadows (see above) cover the near field off the depth buffer, but only for geometry the camera can see and only within the trace distance — a wall across the room still does not block a beam.
+- **No shadow casting beyond the near field.** This pipeline bypasses Unity's `Light` component to avoid the per-light shadow atlas cost, so a fixture lights every surface within range regardless of what stands between them. Screen-space contact shadows (see above) cover the near field off the depth buffer, but only for geometry the camera can see and only within the trace distance: a wall across the room still does not block a beam.
 - **No ambient occlusion term** in the surface response. The BRDF runs against albedo, smoothness and metallic only.
-- **No smoothness or metallic maps.** The surface prepass samples the scalar material properties, so a surface with a metallic/smoothness texture is lit against its uniform values.
 - **No light-perspective shadows in volume.** On-screen occluders silhouette out of the cone correctly; off-screen occluders (an avatar in the beam viewed from the side) do not cast a darkened wedge through the rest of the volume.
 - **Transparent geometry is not illuminated.** The additive surface and volumetric passes run after opaques; haze, glass, and water materials do not receive contribution. The legacy volumetric mesh shaders remain available alongside for haze-only effects on platforms that need them.
 - **NineUniverse DMX mode not supported.** The compute shader implements the standard `IndustryRead` sampling path only.
-- **DMX and AudioLink simultaneously on the same camera write the same `_VRSLLights` global** — the last-scheduled feature wins. A unified-buffer extension is future work.
+- **DMX and AudioLink simultaneously on the same camera write the same `_VRSLLights` global**: the last-scheduled pass wins. A unified buffer is future work.
 
 ---
 
