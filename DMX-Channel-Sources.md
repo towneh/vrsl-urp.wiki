@@ -180,7 +180,7 @@ lighting. `RecordsDecoded`, `RecordsDropped`, `LastResult`, `LastHeader` and
   port of their own, or stop whatever holds it.
 - **The lane's own sequence.** The relay numbers the OSC lane's records from the first it
   built for it, under carrier 6, so `LastHeader` scores loss and order on the lane rather
-  than on whatever the stream was doing. `truss-detect osc` and `truss-dmxmon osc` read
+  than on whatever the stream was doing. `truss-detect osc://` and `truss-dmxmon osc://` read
   the same port from the command line when the question is whether the relay is sending
   at all.
 - **Everything else is the record's.** Values are absolute, a damaged record is dropped
