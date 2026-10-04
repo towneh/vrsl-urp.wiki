@@ -134,6 +134,59 @@ integers big-endian, carried as SEI `user_data_unregistered` under the UUID
 `b1f0a7d4-9c3e-4a52-8f61-2d7c5e0b93a8`. Anything else that delivers the same bytes
 can feed the same decoder.
 
+## Feeding it from Truss over OSC
+
+The same records can arrive without a stream. `truss-relay --osc <this machine>:12100`
+sends every record it builds to an OSC listener as well as into the video: one message,
+`/truss/dmx`, with the record as its single blob argument. The bytes are the record the
+stream carries, so the fixtures show what viewers would get, universes, ages and budget
+rotation included, and a VJ can check what they are sending with no encoder, ingest or
+player running. While an encoder is connected the lane carries exactly the records the
+stream carries, at the video's frame rate; with none it builds records from the desk's
+Art-Net on its own clock, 30 a second unless told otherwise.
+
+### Setting it up
+
+No Basis packages are needed; the source is in the core assembly.
+
+1. A `VRSL_URPLightManager` in the scene and fixtures patched as usual. Universes count
+   the way a desk counts them: the stream's universe 0 is VRSL's universe 1.
+2. `VRSLTrussOscDmxSource` on any GameObject (menu: *VRSL → URP → DMX Config → Add Truss
+   OSC DMX Source*). It listens in Play mode on port 12100, on every adapter.
+3. `truss-relay --artnet --osc <this machine>:12100`, with the desk sending it Art-Net.
+   On the same machine that is `127.0.0.1:12100`.
+
+| Field | What it does |
+| --- | --- |
+| `port` | The UDP port to listen on; the relay's `--osc` must name the same one. A change takes effect the next time the component is enabled. |
+| `listenAddress` | `0.0.0.0` hears every adapter, which a relay on another machine needs; `127.0.0.1` hears only this machine. |
+| `minimumUniverses`, `logDrops` | As for the Basis source above. |
+
+In Play mode the inspector shows a Live block: whether the socket is open, datagrams
+received and how many were not our message, records decoded and dropped, the last
+result and the universe count, with a note saying what to check when nothing is
+lighting. `RecordsDecoded`, `RecordsDropped`, `LastResult`, `LastHeader` and
+`UniverseCount` read as they do on the Basis source; `DatagramsReceived`,
+`DatagramsIgnored`, `Listening` and `LastError` are this source's own.
+
+### Behaviour worth knowing
+
+- **Only one message shape is read.** A bundle, a message under another address or with
+  another argument type, or something that is not OSC at all is counted as ignored and
+  never reaches the decoder. Another sender on the port cannot take the source down or
+  light a fixture; it shows as ignored datagrams climbing while records do not.
+- **A port already held is reported, not thrown.** `Listening` is false, `LastError`
+  says why, and one error names the address and port. Give the relay and the source a
+  port of their own, or stop whatever holds it.
+- **The lane's own sequence.** The relay numbers the OSC lane's records from the first it
+  built for it, under carrier 6, so `LastHeader` scores loss and order on the lane rather
+  than on whatever the stream was doing. `truss-detect osc` and `truss-dmxmon osc` read
+  the same port from the command line when the question is whether the relay is sending
+  at all.
+- **Everything else is the record's.** Values are absolute, a damaged record is dropped
+  and counted, partial snapshots accumulate, and each block carries its own age, exactly
+  as on the stream.
+
 ## Framing a grid into the RAW RT
 
 `BasisVideoRenderTextureOutput` takes a player's output frame and writes the grid
