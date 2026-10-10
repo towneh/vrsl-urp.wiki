@@ -127,6 +127,12 @@ Both data sources (DMX, AudioLink) write the same `VRSLLightData` struct, so the
 The DMX column describes the CRT chain. With a channel source assigned (see
 [DMX Channel Sources](DMX-Channel-Sources)) the same values arrive as bytes in a GPU
 channel buffer and the chain is bypassed; the Basis integration is one such source.
+The manager publishes the channel buffer, the per-channel movement, spin and strobe
+state the compute keeps, and the strobe clock as globals, so the shader-driven
+fixtures read the buffer too while the channel count is above zero. The grid textures
+are published by a Render Graph pass at `BeforeRenderingPrePasses`, ahead of every
+prepass, because mover heads, lasers and lens flares read the grid in their depth and
+normals passes as well as their colour pass.
 
 The AudioLink CPU cost per frame is `N × 112 bytes` uploaded as one `GraphicsBuffer.SetData` call, well within typical SetData latency for any practical fixture count. There is no GPU→CPU readback in either path; the AudioLink and DMX textures stay GPU-resident.
 

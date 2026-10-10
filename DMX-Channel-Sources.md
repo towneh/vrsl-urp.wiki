@@ -332,9 +332,14 @@ rather than absent.
 ### When both are present
 
 The **records win, always**. The manager reads the channel buffer whenever a channel
-source is publishing, and takes the grid only when none is. `MainChannel` in the
-compute is the whole decision: a non-zero channel count reads the buffer, and zero
-reads the texture. `BasisVideoRenderTextureOutput` is not a channel source at all,
+source is publishing, and takes the grid only when none is. The channel count is the
+whole decision: a non-zero count reads the buffer, and zero reads the texture. The
+compute's `MainChannel` makes it for the realtime lights, and the fixture shaders make
+the same test on the same count for everything drawn from the grid in a shader:
+flashers, light bars, strobes, lasers, lens flares, the discoball and the mover heads.
+So a realtime light and a shader-driven fixture on the same channels never read
+different sources, and they share movement smoothing, strobe timing and gobo spin,
+which the manager keeps per channel and publishes beside the channel buffer. `BasisVideoRenderTextureOutput` is not a channel source at all,
 it only writes the RAW grid RT, so with both hooked up the picture path keeps
 running and nothing reads it.
 
