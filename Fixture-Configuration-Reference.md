@@ -275,7 +275,7 @@ URP prefab variants ship under `Runtime/Prefabs/`:
 |---|---|
 | `Runtime/Prefabs/AudioLink/AudioLink-URP-Fixtures/` | AudioLink mover spotlight, mover washlight, static blinder, static parlight, plus the manager prefab |
 | `Runtime/Prefabs/DMX/Horizontal Mode/DMX-13CH-URP-Fixtures/` | DMX 13-channel fixtures + manager. The fixtures follow the manager's grid layout, so these serve every layout |
-| `Runtime/Prefabs/DMX/Vertical Mode/DMX-13CH-URP-Fixtures/` | The same fixtures as shipped for Vertical, and a manager preset to Vertical |
+| `Runtime/Prefabs/DMX/Vertical Mode/DMX-13CH-URP-Fixtures/` | A manager preset to Vertical, and the same fixtures with the original package's older Vertical materials, kept for scenes that use them. For new work use the Horizontal fixtures |
 | `Runtime/Prefabs/DMX/Legacy Mode/DMX-13CH-URP-Fixtures/` | The same for Legacy. All three manager prefabs differ only in their Grid Layout, and any of them can switch |
 | `Runtime/Prefabs/DMX/*/5-Channel Statics/DMX-5CH-URP-Fixtures/` | DMX 5-channel static fixtures (par, blinder) |
 

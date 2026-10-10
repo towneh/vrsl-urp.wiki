@@ -15,7 +15,15 @@ Both appear only while the original package is present, both match fixtures by t
 - **VRSL → URP → Migrate Scene Fixtures (Add URP Siblings)** places the matching URP fixture beside each original at the same world transform and leaves the original in place. The URP fixture lights the scene under URP while the original keeps rendering under the old path, so you can compare them before deleting the originals.
 - **VRSL → URP → Convert Custom Fixtures In-Place (Component + Material)** swaps the component and the material on fixtures you built yourself rather than from a stock prefab.
 
-The sibling pass recognises every stock fixture prefab in Horizontal and Vertical mode, on both the DMX and AudioLink sides: the spot and wash movers, the blinder and par (13 and 5 channel), the laser, the discoball, the flasher, the light bars and the 6x4 strobe. Movers, blinders, pars and the discoball come across as realtime lights; the rest keep the same component they had, since those fixtures are still shader-driven here. The discoball is recognised in Legacy mode too, since its URP prefab serves every mode. Other Legacy-mode fixtures beyond the movers, blinder and par have no URP prefab and are left where they are; the summary names them so nothing is passed over silently.
+The sibling pass recognises every stock fixture prefab in all three grid layouts, Horizontal, Vertical and Legacy, on both the DMX and AudioLink sides: the spot and wash movers, the blinder and par (13 and 5 channel), the laser, the discoball, the flasher, the light bars and the 6x4 strobe. Movers, blinders, pars and the discoball come across as realtime lights; the rest keep the same component they had, since those fixtures are still shader-driven here.
+
+A fixture here takes its grid layout from the manager, so a Legacy or Vertical fixture comes across as the same Horizontal URP prefab a Horizontal one does. Set the manager's **Grid Layout** to the layout the world's video carries (see [[DMX Sources]]). The Horizontal prefabs carry the original package's v2.4 materials, which were retuned for Horizontal only, so a migrated Legacy or Vertical fixture can look brighter or glossier than the original did.
+
+Legacy fixtures are recognised from both places the original package kept them: `Prefabs/DMX/Legacy Mode/`, and `Shaders/Basic Surface Shaders/Legacy Mode/`, which VRSL v2.1 to v2.3.0 shipped and v2.4.0 removed. A world built on one of those releases can carry either set.
+
+The Legacy and Horizontal example surfaces and the 5-channel Vertical light bar have no URP prefab and are left where they are; the summary names them so nothing is passed over silently. The Vertical example surface is the one fixture that still comes across as a `-V-` prefab, since it has no Horizontal twin.
+
+0.2.0-rc.6 and earlier migrated Legacy and Vertical fixtures onto `-L-` and `-V-` URP prefabs. Those prefabs are still in the package for scenes that use them, and running the sibling pass again over such a scene doesn't add a second fixture beside them.
 
 The in-place pass recognises the DMX Static, AudioLink Static and AudioLink Laser components.
 
