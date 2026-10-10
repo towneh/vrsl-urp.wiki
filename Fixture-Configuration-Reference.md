@@ -39,7 +39,7 @@ The remainder of this document describes the per-fixture fields exposed in the i
 
 | Field | Asset |
 |---|---|
-| `gridLayout` | Which grid the video carries: Horizontal, Vertical or Legacy. Drawn above Quality. `SetGridLayout` changes it while the world runs (see [DMX Sources](DMX-Sources)). No effect while a channel source is publishing. |
+| `dmxInput` | **DMX Input**: where the lights take their DMX from. Horizontal grid, Vertical grid or Legacy grid reads that layout from the video; Stream data reads the channel source and is dark without one. Drawn above Quality. `SetDmxInput(int)` changes it while the world runs, 0 to 3 in that order (see [DMX Sources](DMX-Sources)). |
 | `gridTextures` | A **Grid Textures** asset: for each layout, the CRTs that decode it (main, movement, strobe output, strobe timings, spin timer). Fills in with the package's own, `Runtime/Textures/RTs/VRSL-DMX-GridTextures.asset`. To decode through CRTs of your own, make one (**Create → VRSL → URP → Grid Textures**, or duplicate the package's) and point the manager at it; never edit the package's. |
 | `computeShader` | `VRSLDMXLightUpdate` |
 | `lightCullShader` | `VRSLLightCull`. Builds the per-tile light list. Leave empty to disable tiled culling. |
@@ -49,9 +49,9 @@ The remainder of this document describes the per-fixture fields exposed in the i
 | `goboTextures` | Optional `Texture2D[]` packed into a shared `Texture2DArray`; DMX channel +11 selects the slot. |
 | `discoballCubemap` | The dot pattern every `Discoball` fixture throws. The prefab carries the stock mirror-ball cubemap; empty means a discoball lights as a plain point light. |
 
-On enable the manager publishes its layout's CRTs as the `_VRSLU_DMX*` shader globals that fixture-body surface shaders sample, and the layout itself as `_VRSLU_DMXGridLayout`, so the manager alone drives both the render-pass lights and the fixture-body emissive, and no separate control panel is needed to set those globals. It switches that layout's CRTs to Realtime so the decode chain keeps producing live data on its own, and stops any other layout's that were left running. Every update mode it changes is put back when it lets go, so Play mode leaves the package's CRT assets as it found them. `disableStrobe` is published as `_VRSLU_StrobeDisabled`, which the strobe output decode reads, so holding strobe open reaches the fixture bodies on every layout as well as the cast light.
+On enable, under a grid input, the manager publishes its layout's CRTs as the `_VRSLU_DMX*` shader globals that fixture-body surface shaders sample, and the layout itself as `_VRSLU_DMXGridLayout`, so the manager alone drives both the render-pass lights and the fixture-body emissive, and no separate control panel is needed to set those globals. It switches that layout's CRTs to Realtime so the decode chain keeps producing live data on its own, and stops any other layout's that were left running. Under Stream data it publishes black in their place and stops every layout's CRTs. Every update mode it changes is put back when it lets go, so Play mode leaves the package's CRT assets as it found them. `disableStrobe` is published as `_VRSLU_StrobeDisabled`, which the strobe output decode reads, so holding strobe open reaches the fixture bodies on every layout as well as the cast light.
 
-A manager saved with 0.2.0-rc.6 named its five decode textures directly. When it is opened in the editor, or its scene is built, it comes up in the layout its old main texture belonged to and is pointed at the package's Grid Textures. One that was pointed at CRTs of its author's own keeps the old reference and warns, until it has a Grid Textures asset made from them.
+A manager saved with 0.2.0-rc.6 named its five decode textures directly. When it is opened in the editor, or its scene is built, it comes up in the layout its old main texture belonged to and is pointed at the package's Grid Textures. One that was pointed at CRTs of its author's own keeps the old reference and warns, until it has a Grid Textures asset made from them. A manager saved before DMX Input whose scene holds an enabled channel source comes up on Stream data, since a source used to be read whenever it was sending; one without keeps its layout as the matching grid input.
 
 ### AudioLink: `VRSL_AudioLinkURPLightManager`
 
@@ -281,7 +281,7 @@ URP prefab variants ship under `Runtime/Prefabs/`:
 | `Runtime/Prefabs/AudioLink/AudioLink-URP-Fixtures/` | AudioLink mover spotlight, mover washlight, static blinder, static parlight, plus the manager prefab |
 | `Runtime/Prefabs/DMX/Horizontal Mode/DMX-13CH-URP-Fixtures/` | DMX 13-channel fixtures + manager. The fixtures follow the manager's grid layout, so these serve every layout |
 | `Runtime/Prefabs/DMX/Vertical Mode/DMX-13CH-URP-Fixtures/` | A manager preset to Vertical, and the same fixtures with the original package's older Vertical materials, kept for scenes that use them. For new work use the Horizontal fixtures |
-| `Runtime/Prefabs/DMX/Legacy Mode/DMX-13CH-URP-Fixtures/` | The same for Legacy. All three manager prefabs differ only in their Grid Layout, and any of them can switch |
+| `Runtime/Prefabs/DMX/Legacy Mode/DMX-13CH-URP-Fixtures/` | The same for Legacy. All three manager prefabs differ only in their DMX Input, and any of them can switch |
 | `Runtime/Prefabs/DMX/*/5-Channel Statics/DMX-5CH-URP-Fixtures/` | DMX 5-channel static fixtures (par, blinder) |
 
 URP prefabs are standalone: they ship without the legacy `*_Static` sibling component and without the volumetric mesh GameObject. The Realtime light component is the sole authoring surface, and the volumetric pass renders the cone.

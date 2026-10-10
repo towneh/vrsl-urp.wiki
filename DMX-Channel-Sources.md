@@ -16,8 +16,10 @@ the manager scatters them into a GPU channel buffer, and fixtures read the buffe
 No grid, no capture camera, no CRT chain, and the precision loss of encoding bytes
 into pixels and back is gone.
 
-A scene with no channel source behaves exactly as before. Assigning one switches
-the manager to the buffer for as long as it is assigned.
+The manager's **DMX Input** chooses between them: a grid input reads the pixel grid,
+and **Stream data** reads the channel source. A source assigned under a grid input
+waits on standby, bound and drained every frame so it is current the moment Stream
+data is chosen, but nothing reads it.
 
 Which of the two is driving the fixtures at any moment, and what every channel is
 reading, is what [DMX Monitor](DMX-Monitor) covers.
@@ -273,6 +275,21 @@ happens to land. Rows N24 and N26 in [TESTING.md](https://github.com/towneh/vrsl
 and N26 reads the RT back directly, which is what separates a framing fault from a
 decode-chain one.
 
+### Following the manager's layout
+
+With **Follow Manager Layout** on, the output writes into the raw grid of whichever
+layout the manager's DMX Input reads (the texture that layout's main decode texture
+samples) and frames it with that layout's own corners, so a world whose events send
+different layouts switches the framing with the input. The inspector's layout selector
+picks which set of corners the drag view edits; **Copy the single corners** seeds one
+from the corners above, and **Bake Framing From Camera** bakes into the layout selected.
+On a switch it blanks the grid it leaves. If a layout's main texture is one of your own
+with no raw grid to find, it writes the DMX Grid RT instead and says so once.
+
+Following is off by default, and then the output writes the DMX Grid RT with its one
+set of corners. Either way it writes nothing while the manager reads Stream data, and
+writes again in the first frame back on a grid.
+
 ## Choosing between them
 
 Both lanes can ride the same stream, and in the same stream they arrive together:
@@ -324,38 +341,39 @@ player cannot surface user data. It is what VRSL has always used and it goes
 everywhere video goes.
 
 Sending both is a reasonable answer for a stream that has to work on paths you do
-not control, but read the next section before treating it as a safety net: the
-fallback is not automatic. [DMX Monitor](DMX-Monitor) names which of the two
+not control, but read the next section before treating it as a safety net: nothing
+falls back by itself. [DMX Monitor](DMX-Monitor) names which of the two
 is live at any moment, which is the thing to check first when the values look wrong
 rather than absent.
 
 ### When both are present
 
-The **records win, always**. The manager reads the channel buffer whenever a channel
-source is publishing, and takes the grid only when none is. The channel count is the
-whole decision: a non-zero count reads the buffer, and zero reads the texture. The
+**DMX Input decides, and nothing else does.** Under Stream data the manager publishes
+the channel buffer and no grid is decoded; under a grid input it publishes nothing and
+the source waits on standby. The channel count the manager publishes is then the whole
+decision for every reader: a non-zero count reads the buffer, and zero reads the texture. The
 compute's `MainChannel` makes it for the realtime lights, and the fixture shaders make
 the same test on the same count for everything drawn from the grid in a shader:
 flashers, light bars, strobes, lasers, lens flares, the discoball and the mover heads.
 So a realtime light and a shader-driven fixture on the same channels never read
 different sources, and they share movement smoothing, strobe timing and gobo spin,
-which the manager keeps per channel and publishes beside the channel buffer. `BasisVideoRenderTextureOutput` is not a channel source at all,
-it only writes the RAW grid RT, so with both hooked up the picture path keeps
-running and nothing reads it.
+which the manager keeps per channel and publishes beside the channel buffer. `BasisVideoRenderTextureOutput` is not a channel source at all:
+it writes the RAW grid RT under a grid input and writes nothing under Stream data.
 
-That holds **whether or not any records have arrived**. `BasisUserDataToVRSLDMX` reports at least `minimumUniverses` from the
+Under Stream data that holds **whether or not any records have arrived**. `BasisUserDataToVRSLDMX` reports at least `minimumUniverses` from the
 moment it is enabled, so the manager allocates that many universes and the channel
 count never falls to zero. On a path that re-encodes the video, where no record ever
-arrives, the buffer is a block of zeros and the fixtures read it: **the rig goes dark
-rather than falling back to the grid**. A lane that delivers and then stops is
+arrives, the buffer is a block of zeros and the fixtures read it: **the rig goes dark**.
+With the source switched off or missing, the rig is dark as well, and the manager says
+so in the Console after a few seconds. A lane that delivers and then stops is
 different again, since the manager keeps what it was last told, so the rig freezes
 on the last snapshot instead.
 
-Falling back is therefore something a scene has to do rather than something it gets.
-Disabling or removing the channel source hands the fixtures to the grid within a
-frame, which is what a consumer wanting the records with the picture as a backstop
-has to arrange for itself, keyed on `RecordsDecoded` staying at zero. Setting
-`minimumUniverses` to 0 does not do it: the count is clamped to at least one.
+Falling back to the picture is the event's choice, made by choosing a grid under DMX
+Input, and it has to be the same choice on every client, so the package never makes it.
+A world that wants the picture as a backstop decides when (for example on
+`RecordsDecoded` staying at zero) and sets the input through its synced script, as
+[DMX Sources](DMX-Sources) describes.
 
 ## Writing your own channel source
 

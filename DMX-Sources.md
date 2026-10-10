@@ -1,6 +1,6 @@
 # DMX Sources
 
-How the desk's channel values reach the fixtures. Two routes exist, and a scene can carry both. The [DMX Monitor](DMX-Monitor) tells you which one the fixtures read at any moment. The full reference is in [DMX Channel Sources](DMX-Channel-Sources). It includes the maths for framing a grid, and how to write a source of your own.
+How the desk's channel values reach the fixtures. Two routes exist, a scene can carry both, and the manager's **DMX Input** chooses which one the lights read. The [DMX Monitor](DMX-Monitor) tells you which one the fixtures read at any moment. The full reference is in [DMX Channel Sources](DMX-Channel-Sources). It includes the maths for framing a grid, and how to write a source of your own.
 
 ## Route one: a video grid
 
@@ -10,11 +10,9 @@ Anything that ends up as a texture will feed it, whether a screen-capture sender
 
 ### Grid layouts
 
-VRSL lays channels out on the grid in one of three ways: Horizontal, Vertical or Legacy. The desk or encoder sends one of them, and the manager's **Grid Layout** has to match it. The wrong one lights the wrong fixtures, or none. Every fixture follows the manager, so one fixture prefab works on any layout.
+VRSL lays channels out on the grid in one of three ways: Horizontal, Vertical or Legacy. The desk or encoder sends one of them, and the manager's **DMX Input** has to name it: Horizontal grid, Vertical grid or Legacy grid. The wrong one lights the wrong fixtures, or none. Every fixture follows the manager, so one fixture prefab works on any layout.
 
-A world can change layout while it runs. From a script, call `SetGridLayout` on the manager, with the layout or its number (0 Horizontal, 1 Vertical, 2 Legacy; the number is what a UI button's event can pass). Changing **Grid Layout** in the inspector in Play mode does the same. The manager starts reading the new layout that frame and stops decoding the old one. Each layout's decode textures read their own grid from the video, so whatever puts the video into a grid has to switch to the new layout's grid as well. Otherwise the lights read a grid nothing is writing.
-
-Grid Layout has no effect while a channel source is publishing (route two below), since the bytes carry no layout.
+A world can change layout while it runs, with `SetDmxInput` (below) or by changing **DMX Input** in the inspector in Play mode. The new layout lights within a few frames, as its decode textures catch up, and the old one stops decoding. Each layout's decode textures read their own grid from the video, so whatever puts the video into a grid has to switch to the new layout's grid as well, or the lights read a grid nothing is writing. The Basis video output does that with **Follow Manager Layout** on.
 
 What to know about it:
 
@@ -34,8 +32,9 @@ To use it:
 2. Select an object and run **VRSL → URP → DMX Config → Add Basis DMX Record Source (SEI)**. It adds the source component and points it at the player on that object or above it.
 3. Set `minimumUniverses` to the size of the show, so the first cue does not have to grow the buffers.
 4. Patch fixtures as usual, bearing in mind that the stream's universe 0 is VRSL's universe 1.
+5. Set the manager's **DMX Input** to **Stream data**. Until then the source waits on standby. A scene saved before DMX Input existed, with a source in it, comes up on Stream data by itself.
 
-The source takes over the moment it is enabled, whether or not data has arrived. If the stream reaches you through a service that re-encodes video, the data is stripped in transit and the fixtures go dark rather than falling back to the picture. The component's `RecordsDecoded` and `LastResult` fields say which of those you have, and the [DMX Monitor](DMX-Monitor) shows a registered source that is hearing nothing.
+Under Stream data the lights read the source from the moment it is enabled, whether or not data has arrived. If the stream reaches you through a service that re-encodes video, the data is stripped in transit and the fixtures go dark; nothing falls back to the picture, because the input is the event's choice. The component's `RecordsDecoded` and `LastResult` fields say which of those you have, and the [DMX Monitor](DMX-Monitor) shows a registered source that is hearing nothing.
 
 ## Choosing
 
@@ -50,6 +49,57 @@ The source takes over the moment it is enabled, whether or not data has arrived.
 
 Use bytes wherever the player supports it. Keep the grid where the video path is not yours to control.
 
+## Choosing the input, and syncing it
+
+The manager's **DMX Input** says which route the lights read: **Horizontal grid**, **Vertical grid**, **Legacy grid** or **Stream data**. A channel source in the scene waits on standby under a grid input, bound and kept current, and is read the moment Stream data is chosen. Under Stream data no grid is decoded at all.
+
+Nothing chooses for you. A stream can carry a grid and records at once, so which one a show uses is the event's call, and the package never switches by itself: not when records start or stop arriving, and not when a source is enabled or disabled. Under Stream data with nothing sending, the lights are dark and the manager says so in the Console after a few seconds; choose a grid if the stream carries no records.
+
+`SetDmxInput` on the manager takes the choice as a number: 0 Horizontal grid, 1 Vertical grid, 2 Legacy grid, 3 Stream data. A UI Dropdown with the four options in that order can call it from **On Value Changed (Int32)** directly, which is enough for a world with one person in it.
+
+With more than one person, every client has to read the same input, including anyone who joins later. Hold the number in the world's own networked script and apply it on every client: when it changes, and once on join with the current value. Feed the dropdown into that script rather than straight into the manager. Who may change it, the event's operator or the world's owner, is the world's rule. An outline for a `BasisNetworkBehaviour`, to check against the Basis version you build with:
+
+```csharp
+public class DmxInputSync : BasisNetworkBehaviour
+{
+    int input;
+
+    // The dropdown's On Value Changed (Int32).
+    public void Choose(int value)
+    {
+        if (!IsLocalOwner()) return;   // the world's rule for who may change it
+        input = value;
+        Apply();
+        SendCustomNetworkEvent(new[] { (byte)value }, DeliveryMethod.ReliableOrdered);
+    }
+
+    public override void OnNetworkMessage(ushort playerId, byte[] buffer, DeliveryMethod method)
+    {
+        if (buffer == null || buffer.Length < 1) return;
+        input = buffer[0];
+        Apply();
+    }
+
+    // Tell someone who has just arrived what is live.
+    public override void OnPlayerJoined(BasisNetworkPlayer player)
+    {
+        if (IsLocalOwner())
+            SendCustomNetworkEvent(new[] { (byte)input }, DeliveryMethod.ReliableOrdered,
+                                   new[] { player.playerId });
+    }
+
+    void Apply()
+    {
+        var manager = VRSL_URPLightManager.Instance;
+        if (manager != null) manager.SetDmxInput(input);
+    }
+}
+```
+
+Applying the same number twice, before the source has come up, or to a manager that has not yet taken over all end where applying it once at the right moment would. An interpreted world script does the same through a `BasisNetworkShim` from `SafeUtil.MakeNetworkable(this)`, whose `NetworkMessageReceived` and `PlayerJoined` take the place of the overrides; it can only call `SetDmxInput` once Basis allows VRSL's manager in the sandbox, which it doesn't yet.
+
+If the video output frames more than one layout's grid, turn on its **Follow Manager Layout** and set the corners for each layout, so switching between grids switches what it writes. It writes nothing under Stream data.
+
 ## Writing your own source
 
-A component that implements `IVRSLDMXChannelSource` hands the manager blocks of channel values by universe and start address. Once assigned to `VRSL_URPLightManager.Instance.ChannelSource`, the manager reads it every frame until it is cleared. The reference covers the interface, the timing rules for movement smoothing, and the menu that reads the buffer back through the shader.
+A component that implements `IVRSLDMXChannelSource` hands the manager blocks of channel values by universe and start address. Once assigned to `VRSL_URPLightManager.Instance.ChannelSource`, the manager asks it for blocks every frame until it is cleared, and the lights read them under Stream data. The reference covers the interface, the timing rules for movement smoothing, and the menu that reads the buffer back through the shader.

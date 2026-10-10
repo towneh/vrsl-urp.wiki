@@ -33,12 +33,12 @@ The top box names the path the fixtures are really reading:
 
 | Header | Means |
 |---|---|
-| `Channel buffer — <source type>` | A source is publishing bytes and the fixtures read them. |
-| `Video grid — CRT decode chain` | No channel source. The pixel grid drives the fixtures. |
-| A warning naming a registered source | The source is registered but publishing no universes, so the manager stopped publishing and the fixtures fell back to the grid. |
+| `Stream data — <source type>` | DMX Input is Stream data, and a source is publishing bytes the fixtures read. A Truss source that has decoded no record yet says so underneath. |
+| `Video grid — <layout>` | A grid input. The pixel grid drives the fixtures; a source in the scene shows as `(<source type> on standby)`. |
+| `Stream data — nothing is sending it, lights dark` | Stream data is chosen and nothing is publishing: no source, or one publishing no universes. The fixtures are dark. |
 
-That last one is why the tool exists. From the lights it is indistinguishable from
-having no source in the scene at all.
+That last one is why the tool exists. From the lights it looks like a show with
+every channel at zero.
 
 ## The views
 
