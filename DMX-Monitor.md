@@ -108,10 +108,10 @@ being drawn, and switching back to the tab draws it once unprompted, which resta
 
 ## Limitation on the video path
 
-Channel values are read back through the compute shader's `IndustryRead` decode, which is
-the same accessor the render-pass lights use. That path does not implement legacy
-compatibility mode or nine-universe mode, so a grid authored either way will not read
-correctly in the monitor. The window says so under the header whenever it is on the video
-path.
+Channel values are read back through the compute shader's decode, in the manager's grid
+layout, which is the same accessor the render-pass lights use. A Legacy grid holds one
+universe, and the window shows one. That path does not implement nine-universe mode, so a
+grid authored that way will not read correctly in the monitor. The window says so under the
+header whenever it is on the video path.
 
 The buffer path has no such limitation: the bytes are read directly.

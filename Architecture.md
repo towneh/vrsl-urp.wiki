@@ -253,7 +253,7 @@ float VRSL_HenyeyGreenstein(float cosTheta, float g)
 One thread per fixture, 64 threads/group. Per fixture:
 
 1. Read `VRSLFixtureConfig` from the StructuredBuffer.
-2. Sample DMX channels: `GetDMXValue(absChannel + offset, _DMXTex)` ports the legacy `getValueAtCoords()` function exactly, including the empirical UV offsets (`-0.015`, `-0.001915`) and the 13th-channel correction table for ranges 90–101, 160–205, 326–404, 676–819, ≥1339.
+2. Sample DMX channels: `GetDMXValue(absChannel + offset, _DMXTex)` ports the legacy `getValueAtCoords()` function exactly, including the empirical UV offsets (`-0.015`, `-0.001915`) and the 13th-channel correction table for ranges 90–101, 160–205, 326–404, 676–819, ≥1339. The cell comes from `IndustryRead` for Horizontal and Vertical grids and from `LegacyRead` for Legacy, chosen by `_VRSLU_DMXGridLayout`, which the manager sets per dispatch.
 3. If `enablePanTilt`, decode pan and tilt (coarse + optional fine) and apply Rodrigues rotation: tilt around the fixture's world-space local +X axis first, then pan around the base forward.
 4. Cone width: `outerHalf = lerp(spotAngles.w, spotAngles.y, ch+4)`, `innerHalf = outerHalf × spotAngles.x` (the inner-to-outer ratio). Tracks dynamic cone-width zoom while preserving the inner cone's character.
 5. Sample the SpinnerTimer CRT for accumulated gobo spin phase.

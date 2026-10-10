@@ -6,7 +6,15 @@ How the desk's channel values reach the fixtures. Two routes exist, and a scene 
 
 A frame of video encodes channel values as coloured cells, the package decodes the frame on the GPU, and the fixtures read the result. This is the original VRSL route, and it exists because a video frame was once the only way to get DMX into a world.
 
-Anything that ends up as a texture will feed it, whether a screen-capture sender in the editor or a video player showing a stream that carries the grid. The manager's texture slots point at the decode chain, and **Add Light Manager to Active Scene** fills them in.
+Anything that ends up as a texture will feed it, whether a screen-capture sender in the editor or a video player showing a stream that carries the grid. **Add Light Manager to Active Scene** sets the manager up with the package's decode textures.
+
+### Grid layouts
+
+VRSL lays channels out on the grid in one of three ways: Horizontal, Vertical or Legacy. The desk or encoder sends one of them, and the manager's **Grid Layout** has to match it. The wrong one lights the wrong fixtures, or none. Every fixture follows the manager, so one fixture prefab works on any layout.
+
+A world can change layout while it runs. From a script, call `SetGridLayout` on the manager, with the layout or its number (0 Horizontal, 1 Vertical, 2 Legacy; the number is what a UI button's event can pass). Changing **Grid Layout** in the inspector in Play mode does the same. The manager starts reading the new layout that frame and stops decoding the old one. Each layout's decode textures read their own grid from the video, so whatever puts the video into a grid has to switch to the new layout's grid as well. Otherwise the lights read a grid nothing is writing.
+
+Grid Layout has no effect while a channel source is publishing (route two below), since the bytes carry no layout.
 
 What to know about it:
 
