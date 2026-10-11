@@ -9,7 +9,7 @@ The fixture types, how to patch a DMX fixture so it reads the desk, and how to s
 | `VRStageLighting_DMX_RealtimeLight` | Channel values from a desk | `VRSL_URPLightManager` |
 | `VRStageLighting_AudioLink_RealtimeLight` | AudioLink's audio analysis | `VRSL_AudioLinkURPLightManager` |
 
-A scene can carry both paths, each with its own manager and its own fixtures. The prefabs under `Runtime/Prefabs/` are fixture bodies with the right component already on them. They are the quickest way to a working rig. A DMX fixture prefab works on any grid layout, since the layout is set once on the manager (see [[DMX Sources]]), so use the ones under `Horizontal Mode/` whatever layout the world uses.
+A scene can carry both paths, each with its own manager and its own fixtures. The prefabs under `Runtime/Prefabs/` are fixture bodies with the right component already on them. They are the quickest way to a working rig. A DMX fixture prefab works on any grid layout, since the layout is set once on the manager (see [[DMX Sources]]), so the one set under `Runtime/Prefabs/DMX/` serves whatever layout the world uses.
 
 ## Fixture types
 
@@ -59,7 +59,7 @@ Both managers hold a gobo wheel, a list of textures packed into one array. A DMX
 
 ## The discoball's dots
 
-Every discoball in a scene throws the same pattern, `discoballCubemap` on the manager. The shipped prefabs carry the stock mirror-ball cubemap; any cubemap works, and a coloured one tints its dots. With no cubemap assigned a discoball lights as a plain point light. The prefabs are `VRSL-DMX-URP-Discoball-1CH`, which serves every DMX mode since it reads through the manager, and `VRSL-AudioLink-Discoball-URP`.
+Every discoball in a scene throws the same pattern, `discoballCubemap` on the manager. The shipped prefabs carry the stock mirror-ball cubemap; any cubemap works, and a coloured one tints its dots. With no cubemap assigned a discoball lights as a plain point light. The prefabs are `VRSL-DMX-Discoball-1CH` and `VRSL-AudioLink-Discoball`.
 
 ## Fixtures added at runtime
 

@@ -42,8 +42,7 @@ What each control does to what that visitor sees:
 | **Laser Intensity** | How bright the lasers are. |
 | **Bloom Intensity** | The bloom on the scene's example post-processing, where the scene has it. The slider hides itself otherwise. |
 | **Volumetrics: High / Standard / Off** | The manager's quality level, for both the DMX and AudioLink managers where a scene has both. *High* marches the beams more finely, *Standard* is what most scenes ship at, *Off* removes the beams and the contact shadows and keeps the surfaces lit. This is the control for a visitor whose frame rate is suffering. |
-| **DiscoBall: High / Low** | *High* blends the discoball's spots. *Low* dithers them, which is cheaper under MSAA and looks grainier up close. |
-| **Lens Flares: High / Low** | The same choice for the flares on blinders and flashers. |
+| **Lens Flares: High / Low** | *High* blends the flares on blinders and flashers. *Low* dithers them, which is cheaper under MSAA and looks grainier up close. |
 | **Toggle DMX Strobe** | Holds every strobing fixture fully on, for a visitor who would rather not have strobes. Reaches the cast light, the beams and the fixture bodies. Only shown when the scene has a DMX manager. |
 
 Each quality row on the panel has a lock on the prefab, so a world can pin one choice and leave the rest to the visitor.

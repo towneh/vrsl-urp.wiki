@@ -21,9 +21,9 @@ A fixture here takes its grid layout from the manager, so a Legacy or Vertical f
 
 Legacy fixtures are recognised from both places the original package kept them: `Prefabs/DMX/Legacy Mode/`, and `Shaders/Basic Surface Shaders/Legacy Mode/`, which VRSL v2.1 to v2.3.0 shipped and v2.4.0 removed. A world built on one of those releases can carry either set.
 
-The Legacy and Horizontal example surfaces and the 5-channel Vertical light bar have no URP prefab and are left where they are; the summary names them so nothing is passed over silently. The Vertical example surface is the one fixture that still comes across as a `-V-` prefab, since it has no Horizontal twin.
+The 5-channel Vertical light bar has no URP prefab and is left where it is; the summary names it so nothing is passed over silently.
 
-0.2.0-rc.6 and earlier migrated Legacy and Vertical fixtures onto `-L-` and `-V-` URP prefabs. Those prefabs are still in the package for scenes that use them, and running the sibling pass again over such a scene doesn't add a second fixture beside them.
+0.3.0-rc.1 and earlier shipped per-layout URP prefabs, and 0.2.0-rc.6 and earlier migrated Legacy and Vertical fixtures onto them. They now sit under `Runtime/Prefabs/DMX/Superseded/` with the Legacy and Vertical managers, and running the sibling pass again over such a scene doesn't add a second fixture beside them. **VRSL → URP → Replace Superseded Prefabs in Scene** moves the open scene, or the prefab open in Prefab Mode, onto the single prefabs, keeping what was set on each instance and each manager's DMX Input. It doesn't need the original package. The superseded prefabs will be removed in a later release.
 
 The in-place pass recognises the DMX Static, AudioLink Static and AudioLink Laser components.
 

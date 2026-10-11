@@ -257,15 +257,13 @@ AudioLink's per-frame fields (`band`, `delay`, `bandMultiplier`, `colorMode`, `e
 
 ## Prefabs
 
-URP prefab variants ship under `Runtime/Prefabs/`:
+The prefabs ship under `Runtime/Prefabs/`:
 
 | Path | Contents |
 |---|---|
-| `Runtime/Prefabs/AudioLink/AudioLink-URP-Fixtures/` | AudioLink mover spotlight, mover washlight, static blinder, static parlight, plus the manager prefab |
-| `Runtime/Prefabs/DMX/Horizontal Mode/DMX-13CH-URP-Fixtures/` | DMX 13-channel fixtures + manager. The fixtures follow the manager's grid layout, so these serve every layout |
-| `Runtime/Prefabs/DMX/Vertical Mode/DMX-13CH-URP-Fixtures/` | A manager preset to Vertical, and the same fixtures with the original package's older Vertical materials, kept for scenes that use them. For new work use the Horizontal fixtures |
-| `Runtime/Prefabs/DMX/Legacy Mode/DMX-13CH-URP-Fixtures/` | The same for Legacy. All three manager prefabs differ only in their DMX Input, and any of them can switch |
-| `Runtime/Prefabs/DMX/*/5-Channel Statics/DMX-5CH-URP-Fixtures/` | DMX 5-channel static fixtures (par, blinder) |
+| `Runtime/Prefabs/DMX/` | The DMX manager and every DMX fixture: the 13-channel movers, par and blinder, the 5-channel par, blinder and point bar, the flasher, laser, light bars, 6x4 strobe, discoball and example surface. One set serves every grid layout: set the manager's DMX Input to the one the world uses |
+| `Runtime/Prefabs/AudioLink/` | The AudioLink manager and fixtures (movers, par, blinder, discoball, laser, flasher, light bar), plus AudioLink controller prefabs |
+| `Runtime/Prefabs/DMX/Superseded/` | The per-layout fixtures and the Legacy and Vertical managers earlier releases shipped, kept so scenes that use them still open. **VRSL → URP → Replace Superseded Prefabs in Scene** moves a scene onto the prefabs above. They'll be removed in a later release |
 
 URP prefabs are standalone: they ship without the legacy `*_Static` sibling component and without the volumetric mesh GameObject. The Realtime light component is the sole authoring surface, and the volumetric pass renders the cone.
 
@@ -277,6 +275,5 @@ URP prefabs are standalone: they ship without the legacy `*_Static` sibling comp
 |---|---|
 | `VRSL-ExampleScene-AudioLink-URPRealtimeLights` | `Runtime/Example Scenes/AudioLink-Scenes/` |
 | `VRSL-ExampleScene-EditorViaOSC-Horizontal-URPRealtimeLights` | `Runtime/Example Scenes/DMX-EditorViaOSCScenes/` |
-| `VRSL-ExampleScene-EditorViaOSC-Vertical-URPRealtimeLights` | `Runtime/Example Scenes/DMX-EditorViaOSCScenes/` |
 
 Each ships with the manager pre-populated.

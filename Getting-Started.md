@@ -33,9 +33,8 @@ Open one of the example scenes:
 |---|---|---|
 | `VRSL-ExampleScene-AudioLink-URPRealtimeLights` | `Runtime/Example Scenes/AudioLink-Scenes/` | Audio playing through AudioLink |
 | `VRSL-ExampleScene-EditorViaOSC-Horizontal-URPRealtimeLights` | `Runtime/Example Scenes/DMX-EditorViaOSCScenes/` | A desk or DMX sender |
-| `VRSL-ExampleScene-EditorViaOSC-Vertical-URPRealtimeLights` | `Runtime/Example Scenes/DMX-EditorViaOSCScenes/` | A desk or DMX sender |
 
-The AudioLink scene lights up as soon as audio plays. The DMX scenes stay dark until something feeds them, which is the expected state rather than a fault, and [[DMX Sources]] covers the ways in.
+The AudioLink scene lights up as soon as audio plays. The DMX scene stays dark until something feeds it, which is the expected state rather than a fault, and [[DMX Sources]] covers the ways in.
 
 ## Build a rig of your own
 
