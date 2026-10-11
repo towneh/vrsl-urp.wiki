@@ -27,6 +27,16 @@ The Legacy and Horizontal example surfaces and the 5-channel Vertical light bar 
 
 The in-place pass recognises the DMX Static, AudioLink Static and AudioLink Laser components.
 
+A migrated mover, par, blinder or discoball keeps its tint relative to the original prefab's default rather than its raw value. The original fixtures mostly default to a tint of 2, and this package's movers and discoballs to 1, so a fixture you never changed arrives at this package's default and glows like a freshly placed one. If a setting can't be carried across, the Console says which one, once per run, and the new fixture keeps its prefab's value.
+
+## Which versions it runs on
+
+Both menu items need the original package installed and compiling, and a compile error in any package stops every script in the project compiling, this one included.
+
+- **VRSL 2.8 or newer on Unity 6000.4** compiles, with deprecation warnings, and the migration runs as it is.
+- **VRSL 2.7.1 or newer on Unity 6000.5 or newer** doesn't compile: three lines in its editor scripts call `GetInstanceID()`, which 6000.5 removed. Embed the package (move its folder from `Library/PackageCache` into `Packages/`) and change `AssetDatabase.GetAssetPath(this.GetInstanceID())` to `AssetDatabase.GetAssetPath(this)` in `Editor/VRSL_DMXPatchSettings.cs` (two lines) and `Editor/VRSL_FixtureDefinitions.cs` (one).
+- **VRSL before 2.8** builds its fixtures on UdonSharp, which comes with VRChat's SDK and doesn't support Unity 6, so it doesn't compile in a project this package runs in.
+
 ## Afterwards
 
 If you remove the original package, any fixture that still referenced it keeps missing-script slots. The package cleans those up in memory whenever a scene opens, without marking the scene dirty, so there is no save prompt and nothing to do.
