@@ -324,11 +324,6 @@ colour space converts, and nothing converts back: a value of 104 arrives as 35, 
 104 and 105 both arrive as 35, so no later stage can recover them. `BasisVideoRenderTextureOutput`
 handles this for the target it writes. Any other route into the grid RT has to.
 
-**Forty channels read their neighbour.** The texture accessor carries a correction
-table for the 13th channel of a sector across five channel ranges, and those
-channels read the value 13 below their own. It applies to the grid path only. If a
-fixture's 13th channel matters to a show, that is the path it must not come down.
-
 ### So
 
 Prefer the records where the path is yours end to end and you can establish it
