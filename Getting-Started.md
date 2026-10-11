@@ -6,7 +6,7 @@ From an empty project to a lit rig. Ten minutes if the example scene is enough. 
 
 - Unity 6000.4 or newer.
 - Universal Render Pipeline 17.4 or newer (the version Unity 6000.4 ships with), in Forward or Forward+ mode. Deferred rendering is not supported at present.
-- AudioLink 3.1.2 or newer. The package depends on it, so it needs to be installed even if your rig is DMX only.
+- AudioLink 3.1.2 or newer, only if you want fixtures driven by music. A DMX-only rig doesn't need it. Without it the AudioLink fixtures, their light manager, the AudioLink menus and the AudioLink example scene aren't available; install AudioLink later and they appear, and any scene already using them picks them back up.
 - A desktop-class GPU. The package raymarches the beams and decodes in compute shaders, so it is built for desktop VR and flatscreen rather than for Quest.
 
 ## Install
@@ -31,7 +31,7 @@ Open one of the example scenes:
 
 | Scene | Folder | Needs |
 |---|---|---|
-| `VRSL-ExampleScene-AudioLink-URPRealtimeLights` | `Runtime/Example Scenes/AudioLink-Scenes/` | Audio playing through AudioLink |
+| `VRSL-ExampleScene-AudioLink-URPRealtimeLights` | `Runtime/Example Scenes/AudioLink-Scenes/` | AudioLink installed, and audio playing through it |
 | `VRSL-ExampleScene-EditorViaOSC-Horizontal-URPRealtimeLights` | `Runtime/Example Scenes/DMX-EditorViaOSCScenes/` | A desk or DMX sender |
 
 The AudioLink scene lights up as soon as audio plays. The DMX scene stays dark until something feeds it, which is the expected state rather than a fault, and [[DMX Sources]] covers the ways in.

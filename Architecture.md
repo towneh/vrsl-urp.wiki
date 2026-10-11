@@ -39,6 +39,8 @@ For setup steps and per-fixture authoring, see [Fixture Configuration Reference]
 
 The pipeline lives in the `Towneh.VRSL.URP` assembly, which targets URP 17.4 or newer (Unity 6000.4) unconditionally: URP is a hard dependency of this package. The DMX CRT decode chain is shared with the volumetric mesh shaders; AudioLink scenes can run without GridReader or any DMX source.
 
+AudioLink is not a dependency. The AudioLink manager, its passes and the AudioLink fixture components are in `Towneh.VRSL.URP.AudioLink` (their inspectors and the setup command in `Towneh.VRSL.URP.AudioLink.Editor`), which compile only when `com.llealloo.audiolink` is installed, the same way the Basis integration compiles only with the Basis media player. The core never names an AudioLink type. The tools that span both paths (the benchmark, quality presets, the control panel, renderer validation, wiring repair) reach the AudioLink manager through internal interfaces, and the AudioLink manager registers its path and its wiring table when it loads. The AudioLink fixture shaders read AudioLink's texture through `VRSL-AudioLink-Data.hlsl`, which declares the few layout positions and helpers they use, so they compile without AudioLink too.
+
 The two managers (`VRSL_URPLightManager` for DMX, `VRSL_AudioLinkURPLightManager` for AudioLink) inject their render passes at runtime by subscribing to `RenderPipelineManager.beginCameraRendering` and calling `EnqueuePass` directly on each camera's `ScriptableRenderer`. There is no `ScriptableRendererFeature` to add to the URP Renderer asset, so the package works without any renderer-asset authoring step.
 
 Surface data comes through a VRSL-owned prepass (`VRSLSurfacePrepass`) that renders opaque scene geometry into non-MSAA RTs, twice at most:
@@ -667,13 +669,14 @@ at, and the benchmark rows carry it for the camera they measured.
 | File | Assembly | Purpose |
 |---|---|---|
 | `Runtime/Scripts/VRStageLighting_DMX_RealtimeLight.cs` | Towneh.VRSL.URP | DMX per-fixture config component |
-| `Runtime/Scripts/VRStageLighting_AudioLink_RealtimeLight.cs` | Towneh.VRSL.URP | AudioLink per-fixture config component |
+| `Runtime/Integrations/AudioLink/VRStageLighting_AudioLink_RealtimeLight.cs` | Towneh.VRSL.URP.AudioLink | AudioLink per-fixture config component |
 | `Runtime/Scripts/VRSL_URPLightManager.cs` | Towneh.VRSL.URP | DMX manager singleton |
-| `Runtime/Scripts/VRSL_AudioLinkURPLightManager.cs` | Towneh.VRSL.URP | AudioLink manager singleton |
+| `Runtime/Integrations/AudioLink/VRSL_AudioLinkURPLightManager.cs` | Towneh.VRSL.URP.AudioLink | AudioLink manager singleton |
 | `Runtime/Scripts/VRSLDMXLightPasses.cs` | Towneh.VRSL.URP | DMX pass classes (compute + surface + volumetric) |
-| `Runtime/Scripts/VRSLAudioLinkLightPasses.cs` | Towneh.VRSL.URP | AudioLink pass classes |
+| `Runtime/Integrations/AudioLink/VRSLAudioLinkLightPasses.cs` | Towneh.VRSL.URP.AudioLink | AudioLink pass classes |
 | `Runtime/Scripts/VRSLSurfacePrepass.cs` | Towneh.VRSL.URP | Normals + albedo/material prepass (shared) |
 | `Runtime/Scripts/VRSLTileCullPass.cs` | Towneh.VRSL.URP | Tiled light culling pass and `IVRSLLightSource` (shared) |
+| `Runtime/Scripts/VRSLLightPaths.cs` | Towneh.VRSL.URP | The light paths (DMX, and AudioLink where installed) and the internal interfaces the package's tools reach the managers through |
 | `Runtime/Scripts/VRSLCameraFilter.cs` | Towneh.VRSL.URP | Per-camera inject/skip decision (see Camera Selection) |
 | `Runtime/Scripts/VRSLGoboWheel.cs` | Towneh.VRSL.URP | Gobo slice packing into the `_VRSLGobos` array |
 | `Runtime/Scripts/VRSLDiagnostics.cs` | Towneh.VRSL.URP | Runtime state readout — fixture counts, tile occupancy, pass activity |
@@ -692,8 +695,8 @@ at, and the benchmark rows carry it for the camera they measured.
 | `Runtime/Shaders/Shared/VRSLSurfaceBRDF.hlsl` | — | Material capture read-back and BRDF surface evaluation |
 | `Runtime/Shaders/Shared/VRSLTileCulling.hlsl` | — | Read side of the per-tile light list |
 | `Editor/VRStageLighting_DMX_RealtimeLightEditor.cs` | Towneh.VRSL.URP.Editor | DMX custom inspector |
-| `Editor/VRStageLighting_AudioLink_RealtimeLightEditor.cs` | Towneh.VRSL.URP.Editor | AudioLink custom inspector |
-| `Editor/VRSL_AudioLinkURPSetup.cs` | Towneh.VRSL.URP.Editor | Scene-wide AudioLink fixture configuration utility |
+| `Runtime/Integrations/AudioLink/Editor/VRStageLighting_AudioLink_RealtimeLightEditor.cs` | Towneh.VRSL.URP.AudioLink.Editor | AudioLink custom inspector |
+| `Runtime/Integrations/AudioLink/Editor/VRSL_AudioLinkURPSetup.cs` | Towneh.VRSL.URP.AudioLink.Editor | Scene-wide AudioLink fixture configuration utility |
 | `Editor/VRSL_LegacyToUrpMigration.cs` | Towneh.VRSL.URP.Editor | BIRP → URP fixture migration, sibling and in-place modes (compiled only when the upstream package is present) |
 | `Editor/VRSL_ShaderValidation.cs` | Towneh.VRSL.URP.Editor | `VRSL → URP → Validate Shaders` — reports shaders that failed to compile |
 | `Editor/VRSL_MissingScriptCleaner.cs` | Towneh.VRSL.URP.Editor | `[InitializeOnLoad]`; scrubs missing-script slots in VRSL subtrees on scene open, in memory only |
