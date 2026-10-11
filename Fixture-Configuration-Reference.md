@@ -126,7 +126,7 @@ These fields appear on both `VRStageLighting_DMX_RealtimeLight` and `VRStageLigh
 | `isPointLight` | Emit as a point light instead of a spot. |
 | `emitterDepth` | (m) Pushes the cone apex back along the light direction so the cone arrives at the lens with finite radius `emitterDepth × tan(halfAngle)`. Default 0 reproduces a point source. As a starting point: an LED-bar fixture with a 30° outer half-angle reads well at `emitterDepth ≈ 0.3–0.5 m`. |
 | `lensTransform` | Optional child `Transform`. When assigned, the cone's apex projects from the lens position instead of the prefab root — useful on hung mover prefabs where the prefab root sits at the truss-clamp. URP DMX and AudioLink mover prefabs ship with a baked `LensTransform` child; leave empty for fixtures whose root already sits at the lens. |
-| `fixtureShellRenderers` | Optional `MeshRenderer[]` on the fixture body. The Realtime light pushes a `MaterialPropertyBlock` so each renderer's lit-lens emissive picks up the same DMX or AudioLink data. |
+| `fixtureShellRenderers` | The fixture's body and, on a blinder, its lens flare. The Realtime light pushes a `MaterialPropertyBlock` to each so it lights from the same DMX or AudioLink data as the light. The block carries the fixture's tint and intensities as well, which replace the material's own on those renderers. Every stock fixture lists its body; a renderer left off the list glows however its material says, which for the par and blinder bodies is full brightness whatever the desk sends. |
 | `goboIndex` | Selects a slot in the manager's shared gobo wheel. AudioLink uses 1-based indexing (1 = open beam, 2–8 = shaped gobos). |
 | `goboSpinSpeed` | Bipolar rotation speed for the projected gobo (negative = CCW, positive = CW). |
 
@@ -155,12 +155,14 @@ DMX movers get pan/tilt from the DMX channels and apply Rodrigues rotation on th
 | `dmxChannel` / `dmxUniverse` | Industry-standard channel and Artnet universe (1-based). |
 | `useLegacySectorMode` / `sector` | Legacy sector addressing for older patches. Sector 0 = channels 1–13, sector 1 = 14–26, etc. |
 | `enableFineChannels` | 16-bit pan/tilt via the +1 / +3 channels. |
-| `use5ChannelMode` | Read DMX using the compressed 5-channel static layout (intensity +0, RGB +1/2/3, strobe +4) instead of the standard 13-channel layout. For fixtures patched 5 channels apart. Match this to the channel mode of the fixture-body surface shader so surface and light read the same data. |
+| `use5ChannelMode` | Read DMX using the compressed 5-channel static layout (intensity +0, RGB +1/2/3, strobe +4) instead of the standard 13-channel layout. For fixtures patched 5 channels apart. Match this to the channel mode of the fixture-body surface shader so surface and light read the same data; the stock 5-channel par, blinder and point bar set it. |
 | `enableStrobe` | Allow the DMX strobe channel to gate the light on/off. |
 | `enableConeWidth` | Allow ch+4 (motor speed / zoom) to modulate the cone between `minSpotAngle` and `maxSpotAngle`. Disable on par cans and blinders so unrelated traffic on ch+4 does not flicker their cone width. |
 | `enableGobo` | Allow ch+11 to select gobos. |
 | `enableGoboSpin` | Allow ch+10 to drive gobo spin speed. |
 | `finalIntensity` / `globalIntensity` | User-side intensity caps (0–1). |
+| `curveMod` | How the cast light and the body glow ramp with the dimmer: 2 matches the stock body surface, 1 is the gentlest curve. Sent to the body as `_CurveMod` in place of its material's. |
+| `shellEmissionTint` | How brightly the body and flare glow, multiplying the colour the desk sends. The stock pars and blinders use 2, the movers 1. |
 
 To re-patch a fixture while the world runs, set any of the four address fields from a script and then call `ApplyAddress()` on the fixture. The beam and the fixture body both move to the new address from the next frame. `VRStageLighting_DMX_Static` has the same call for shader-driven fixtures. Calling it with the address unchanged changes nothing.
 
@@ -206,25 +208,6 @@ AudioLink amplitude is normalised (0–1), so `maxIntensity` directly controls p
 1. Play a loud section so the target band is near full amplitude.
 2. Adjust `maxIntensity` until illumination on a lit surface matches your artistic intent.
 3. Use `bandMultiplier` to control sensitivity (how quickly the light reaches `maxIntensity` from quiet audio) independently of peak brightness.
-
----
-
-## Sibling-Static Inheritance
-
-For projects that retain the legacy `VRStageLighting_DMX_Static` / `VRStageLighting_AudioLink_Static` components on the same GameObject (typically VRChat scenes targeting both the volumetric mesh shaders and the URP path), the Realtime light components automatically inherit configuration from a sibling Static, so authors edit one component and both pipelines stay in sync.
-
-| Realtime field | Sibling source (DMX) | Sibling source (AudioLink) |
-|---|---|---|
-| Addressing | sector / channel / universe / fine-channel mode | — |
-| Pan/tilt modifiers | invertPan, invertTilt, maxMinPan, maxMinTilt, panOffset, tiltOffset | — |
-| AudioLink reaction | — | enableAudioLink, band, delay, bandMultiplier |
-| Final intensity | — | finalIntensity |
-| Emission | — | emissionColor (`LightColorTint` on Static) |
-| Gobo | — | goboIndex (`SelectGOBO`), goboSpinSpeed (`SpinSpeed`) |
-
-Inherited fields render as read-only "(inherited)" widgets in the Realtime light inspector so the effective values stay visible at a glance.
-
-The supplied URP prefab variants ship without a Static sibling: the Realtime light is the sole authoring surface and drives the fixture body emissive directly via `fixtureShellRenderers`. Sibling-Static inheritance only applies when one is explicitly added.
 
 ---
 

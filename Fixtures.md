@@ -31,7 +31,7 @@ A scene can carry both paths, each with its own manager and its own fixtures. Th
 - **Cone angle.** `spotAngle` on AudioLink fixtures, and on DMX fixtures `minSpotAngle` and `maxSpotAngle`, with the zoom channel moving between the two.
 - **`emitterDepth`** pushes the apex of the cone back inside the fixture, so the beam leaves the lens with a real width rather than from a point. Around 0.3 to 0.5 m tends to read well on an LED bar.
 - **`lensTransform`** is where the light comes from. The prefabs ship with one, and on your own geometry you add an empty child at the lens and assign it, since otherwise the light comes from the object's root.
-- **`fixtureShellRenderers`** are the body renderers whose lit lens shows the same colour and intensity as the light.
+- **`fixtureShellRenderers`** are the body renderers, and a blinder's lens flare, that show the same colour and intensity as the light: dark at black, lit as the desk says. On your own geometry, list every renderer that should glow with the fixture.
 
 Movers add `enablePanTilt` and the travel, offset and invert settings for each axis. DMX movers take pan and tilt from the desk and rotate on the GPU. AudioLink movers read the transforms you animate.
 
