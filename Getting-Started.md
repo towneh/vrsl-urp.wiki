@@ -5,7 +5,7 @@ From an empty project to a lit rig. Ten minutes if the example scene is enough. 
 ## What you need
 
 - Unity 6000.4 or newer.
-- Universal Render Pipeline 17.0 or newer, in Forward or Forward+ mode. Deferred rendering is not supported at present.
+- Universal Render Pipeline 17.4 or newer (the version Unity 6000.4 ships with), in Forward or Forward+ mode. Deferred rendering is not supported at present.
 - AudioLink 3.1.2 or newer. The package depends on it, so it needs to be installed even if your rig is DMX only.
 - A desktop-class GPU. The package raymarches the beams and decodes in compute shaders, so it is built for desktop VR and flatscreen rather than for Quest.
 

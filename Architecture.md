@@ -33,11 +33,11 @@ For setup steps and per-fixture authoring, see [Fixture Configuration Reference]
 
 | | Minimum |
 |---|---|
-| Unity | 6.0 LTS |
-| Universal Render Pipeline | 17.0 |
+| Unity | 6000.4 |
+| Universal Render Pipeline | 17.4 (ships with Unity 6000.4) |
 | AudioLink (AudioLink path only) | installed and active in the scene |
 
-The pipeline lives in the `Towneh.VRSL.URP` assembly, which targets URP ≥17.0 (Unity 6) unconditionally: URP is a hard dependency of this package. The DMX CRT decode chain is shared with the volumetric mesh shaders; AudioLink scenes can run without GridReader or any DMX source.
+The pipeline lives in the `Towneh.VRSL.URP` assembly, which targets URP 17.4 or newer (Unity 6000.4) unconditionally: URP is a hard dependency of this package. The DMX CRT decode chain is shared with the volumetric mesh shaders; AudioLink scenes can run without GridReader or any DMX source.
 
 The two managers (`VRSL_URPLightManager` for DMX, `VRSL_AudioLinkURPLightManager` for AudioLink) inject their render passes at runtime by subscribing to `RenderPipelineManager.beginCameraRendering` and calling `EnqueuePass` directly on each camera's `ScriptableRenderer`. There is no `ScriptableRendererFeature` to add to the URP Renderer asset, so the package works without any renderer-asset authoring step.
 
