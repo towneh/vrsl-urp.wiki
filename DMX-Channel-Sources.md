@@ -344,16 +344,16 @@ rather than absent.
 ### When both are present
 
 **DMX Input decides, and nothing else does.** Under Stream data the manager publishes
-the channel buffer and no grid is decoded; under a grid input it publishes nothing and
-the source waits on standby. The channel count the manager publishes is then the whole
-decision for every reader: a non-zero count reads the buffer, and zero reads the texture. The
-compute's `MainChannel` makes it for the realtime lights, and the fixture shaders make
-the same test on the same count for everything drawn from the grid in a shader:
-flashers, light bars, strobes, lasers, lens flares, the discoball and the mover heads.
-So a realtime light and a shader-driven fixture on the same channels never read
-different sources, and they share movement smoothing, strobe timing and gobo spin,
-which the manager keeps per channel and publishes beside the channel buffer. `BasisVideoRenderTextureOutput` is not a channel source at all:
-it writes the RAW grid RT under a grid input and writes nothing under Stream data.
+the channel buffer and decodes no grid; under a grid input it publishes a channel count
+of zero and the source waits on standby. Every reader then makes the same test on that
+count, non-zero reading the buffer and zero reading the grid: the compute's `MainChannel`
+for the realtime lights, and the fixture shaders for everything they draw from DMX, the
+par and blinder bodies, flashers, light bars, strobes, lasers, lens flares, the discoball
+and the mover heads included. A realtime light and a shader-driven fixture on the same
+channels therefore never read different sources, and they share the movement smoothing,
+strobe timing and gobo spin the manager keeps per channel.
+`BasisVideoRenderTextureOutput` is not a channel source: it writes the RAW grid RT under a
+grid input and nothing under Stream data.
 
 Under Stream data that holds **whether or not any records have arrived**. `BasisUserDataToVRSLDMX` reports at least `minimumUniverses` from the
 moment it is enabled, so the manager allocates that many universes and the channel

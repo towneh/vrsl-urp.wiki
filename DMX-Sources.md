@@ -32,7 +32,7 @@ To use it:
 2. Select an object and run **VRSL → URP → DMX Config → Add Basis DMX Record Source (SEI)**. It adds the source component and points it at the player on that object or above it.
 3. Set `minimumUniverses` to the size of the show, so the first cue does not have to grow the buffers.
 4. Patch fixtures as usual, bearing in mind that the stream's universe 0 is VRSL's universe 1.
-5. Set the manager's **DMX Input** to **Stream data**. Until then the source waits on standby. A scene saved before DMX Input existed, with a source in it, comes up on Stream data by itself.
+5. Set the manager's **DMX Input** to **Stream data**. Until then the source waits on standby. A scene saved with 0.2.0-rc.6 with a source in it, or a manager added beside one, comes up on Stream data by itself.
 
 Under Stream data the lights read the source from the moment it is enabled, whether or not data has arrived. If the stream reaches you through a service that re-encodes video, the data is stripped in transit and the fixtures go dark; nothing falls back to the picture, because the input is the event's choice. The component's `RecordsDecoded` and `LastResult` fields say which of those you have, and the [DMX Monitor](DMX-Monitor) shows a registered source that is hearing nothing.
 
@@ -96,7 +96,7 @@ public class DmxInputSync : BasisNetworkBehaviour
 }
 ```
 
-Applying the same number twice, before the source has come up, or to a manager that has not yet taken over all end where applying it once at the right moment would. An interpreted world script does the same through a `BasisNetworkShim` from `SafeUtil.MakeNetworkable(this)`, whose `NetworkMessageReceived` and `PlayerJoined` take the place of the overrides; it can only call `SetDmxInput` once Basis allows VRSL's manager in the sandbox, which it doesn't yet.
+`SetDmxInput` is safe to repeat and to call early: applying a number twice, before the source has come up, or before the manager has taken over ends in the same state as applying it once. An interpreted world script does the same through a `BasisNetworkShim` from `SafeUtil.MakeNetworkable(this)`, whose `NetworkMessageReceived` and `PlayerJoined` take the place of the overrides; it can only call `SetDmxInput` once Basis allows VRSL's manager in the sandbox, which it doesn't yet.
 
 If the video output frames more than one layout's grid, turn on its **Follow Manager Layout** and set the corners for each layout, so switching between grids switches what it writes. It writes nothing under Stream data.
 
