@@ -216,64 +216,74 @@ The same 1560 addresses, three universes, are laid out differently in the two
 spaces. In the **RAW grid RT**, which is 13 cells wide and 120 tall, channel `c`
 sits at column `(c-1) % 13` and row `(c-1) / 13` counting up from the bottom: each
 **row** is one 13-channel fixture, reading left to right. In a **horizontal grid
-node's picture**, which is 120 cells wide and 13 tall, channel `c` sits at column
-`(c-1) / 13` and row `(c-1) % 13`: each **column** is one fixture, reading bottom
-to top.
+node's picture**, which is 120 cells wide and 13 tall, each **column** is one
+fixture, reading top to bottom: channel `c` sits at column `(c-1) / 13` and row
+`(c-1) % 13` counting down from the top. A 1080p show carries the strip across the
+bottom 208 rows of the picture.
 
-So the RT's column index is the picture's row index and its row index is the
-picture's column index. That is a transpose, a reflection about the diagonal, and
-not a rotation. A 90-degree rotation differs from it by a mirror, and will still
-fill the RT and still light the rig while reading every channel off a different
-fixture.
+So the picture goes into the RT a quarter turn anticlockwise, which is how VRSL's
+own reader camera films it: the camera is rolled so the RT's left edge reads along
+the strip's top. A reflection about the diagonal also fills the RT and lights the
+rig, but reads every fixture's 13 channels backwards, pan from the speed channel and
+colour from the strobe and dimmer. The turn the other way reverses the fixtures as
+well.
 
-**Vertical mode needs no transpose.** Its picture is 13 cells wide and 67 tall,
+**Vertical mode needs no turn.** Its picture is 13 cells wide and 67 tall,
 which is 871 addresses rather than horizontal's 1560, so it carries about one and
 two thirds universes where horizontal carries three. Fewer addresses, but numbered
 the way the RT numbers them: channel `c` at column `(c-1) % 13` and row `(c-1) / 13`,
 filling the bottom 67 rows of the RT's 120 and leaving the rest unwritten. Cropping
-the frame to the grid is the whole job. The transpose exists only because horizontal
+the frame to the grid is the whole job. The turn exists only because horizontal
 mode lays a larger channel space on its side to make a wide strip.
 
 ### Working it out for a given stream
 
 Take each corner of the destination, ask which channel sits there, then find where
 that channel is in the picture. For a 1920x1080 frame carrying the grid as a
-1920x208 strip whose bottom edge is 8 pixels up from the bottom of the frame, so
-`v` runs from `8/1080` to `216/1080`:
+1920x208 strip along its bottom edge, so `v` runs from `0` to `208/1080`:
 
 | Destination corner | Channel there | Where it is in the picture | UV |
 | --- | --- | --- | --- |
-| Bottom-left | 1 | bottom-left of the strip | `(0, 0.0074074)` |
-| Bottom-right | 13 | **top**-left of the strip | `(0, 0.2)` |
-| Top-right | 1560 | top-right of the strip | `(1, 0.2)` |
-| Top-left | 1548 | **bottom**-right of the strip | `(1, 0.0074074)` |
+| Bottom-left | 1 | **top**-left of the strip | `(0, 0.1925926)` |
+| Bottom-right | 13 | bottom-left of the strip | `(0, 0)` |
+| Top-right | 1560 | bottom-right of the strip | `(1, 0)` |
+| Top-left | 1548 | **top**-right of the strip | `(1, 0.1925926)` |
 
-The signature of a transpose is that bottom-left and bottom-right share a `u` while
-their `v` differs, and likewise for the top pair. Four corners whose bottom pair
-share a `v` are a crop with the transpose missing.
+These are the corners **VRSL → URP → DMX Config → Add Basis DMX Video Output
+(Horizontal)** sets. A stream that puts the strip somewhere else keeps the same
+pattern: the bottom pair share a `u`, with bottom-left on the strip's top edge.
+Bottom-left on the bottom edge is the reflection, and four corners whose bottom pair
+share a `v` are a crop with the turn missing.
 
-The inspector will do it for you: **Rotate 90°** followed by **Flip Vertical** is a
-transpose. Both are permutations of the four corners, so the pair applies to a crop
-already dragged rather than discarding it. Drag the strip's edges first, then press
-the two.
+The inspector will do it for you: drag the strip's edges first, then press **Turn 90°
+Anticlockwise**. The turn is a permutation of the four corners, so it applies to a
+crop already dragged rather than discarding it.
+
+Where a world still has its old reader camera and the screen it filmed, **Bake Framing
+From Camera** works the corners out from the two. It reads the screen mesh's own UVs,
+so VRSL's stock screen (two units across, mirrored) bakes as it is, and a camera that
+frames a little past the screen's edges gives corners a little outside the picture,
+as it filmed.
 
 The component's defaults are left as the identity mapping rather than as any of
-this. The crop belongs to whoever composed the stream, and the transpose belongs to
-horizontal mode alone, so there is no pair of values that is right in general. An
+this. The crop belongs to whoever composed the stream, and the turn belongs to
+horizontal mode alone, so there is no set of values that is right in general. An
 identity default is also wrong in a way that shows: the output preview fills with
-the whole frame, which is plainly not a grid, where a default carrying the transpose
+the whole frame, which is plainly not a grid, where a default carrying the turn
 would look nearly right on a stream it did not suit.
 
 ### Checking it
 
-None of this is visible. Identity, a rotation and a transpose all fill the RT and
-all light the rig, so the fixtures moving is no evidence. Judge it against content
-whose values are a known function of their own address: a ramp that marches with
-the frame gives every channel a value you can predict from its number, so a
+None of this is visible. Identity, either turn and the reflection all fill the RT
+and all light the rig, so the fixtures moving is no evidence. Judge it against
+content whose values are a known function of their own address: a ramp that marches
+with the frame gives every channel a value you can predict from its number, so a
 mis-framing shows up on any channel rather than only where a distinctive value
-happens to land. Rows N24 and N26 in [TESTING.md](https://github.com/towneh/vrsl-urp/blob/main/TESTING.md) do exactly that,
-and N26 reads the RT back directly, which is what separates a framing fault from a
-decode-chain one.
+happens to land. The content has to be laid out the way a show is, channel 1 on the
+strip's top row, or a framing that matches the content's own mistake passes. Rows N24
+and N26 in [TESTING.md](https://github.com/towneh/vrsl-urp/blob/main/TESTING.md) do
+exactly that, and N26 reads the RT back directly, which is what separates a framing
+fault from a decode-chain one.
 
 ### Following the manager's layout
 

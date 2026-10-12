@@ -18,7 +18,7 @@ What to know about it:
 
 - The grid is lossy by construction. Values pass through video compression and back. The fixtures read a smoothed copy one frame behind.
 - A 1080p frame carries three universes in horizontal mode. The strip costs a fifth of the picture.
-- Where the grid is part of a larger picture, set the corner UVs on the video output so the strip lands on the decode texture. **VRSL → URP → DMX Config → Add Basis DMX Video Output (Horizontal)** sets them for a Basis media player. It includes the transpose that horizontal mode needs, which cannot be worked out by eye.
+- Where the grid is part of a larger picture, set the corner UVs on the video output so the strip lands on the decode texture. **VRSL → URP → DMX Config → Add Basis DMX Video Output (Horizontal)** sets them for a Basis media player. It frames a horizontal grid across the bottom of a 1080p picture as VRSL's own reader camera does, including the quarter turn horizontal mode needs, which cannot be worked out by eye.
 
 ## Route two: bytes
 
