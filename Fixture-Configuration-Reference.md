@@ -245,11 +245,9 @@ fixture.ApplyAddress();
 
 // DMX: after changing any other fixture config field
 VRSL_URPLightManager.Instance.MarkConfigDirty();
-
-// DMX or AudioLink: after adding or removing fixtures at runtime
-VRSL_URPLightManager.Instance.RefreshFixtures();
-VRSL_AudioLinkURPLightManager.Instance.RefreshFixtures();
 ```
+
+Fixtures switched on or off, added or removed, need no call: both managers follow them by the next frame. A realtime fixture whose component is switched off casts no light, and its body keeps glowing with the show. `RefreshFixtures()` on either manager still works and is never needed.
 
 AudioLink's per-frame fields (`band`, `delay`, `bandMultiplier`, `colorMode`, `emissionColor`, `maxIntensity`, `finalIntensity`, `enableAudioLink`, `goboIndex`, `goboSpinSpeed`) are read every `LateUpdate` and do not require a refresh call.
 

@@ -61,6 +61,8 @@ Both managers hold a gobo wheel, a list of textures packed into one array. A DMX
 
 Every discoball in a scene throws the same pattern, `discoballCubemap` on the manager. The shipped prefabs carry the stock mirror-ball cubemap; any cubemap works, and a coloured one tints its dots. With no cubemap assigned a discoball lights as a plain point light. The prefabs are `VRSL-DMX-Discoball-1CH` and `VRSL-AudioLink-Discoball`.
 
-## Fixtures added at runtime
+## Switching fixtures on and off at runtime
 
-The manager collects its fixtures when it is enabled. After you add or remove fixtures while playing, call `RefreshFixtures()` on the manager. After you change a DMX fixture's settings by script, call `MarkConfigDirty()`. The manager reads AudioLink fixtures every frame, so they need neither.
+The manager follows its realtime fixtures by itself. Switch a fixture's GameObject, or anything above it, off or on while the world runs, or spawn a fixture prefab, and its light and beam go or come back by the next frame. Switching off the fixture's component (`VRStageLighting_DMX_RealtimeLight` or `VRStageLighting_AudioLink_RealtimeLight`) stops its light and beam too, but its body keeps glowing with the show; switch the GameObject off to hide the whole fixture. However many fixtures switch in one frame, the manager collects them once, so hiding a whole room at a time is fine. `RefreshFixtures()` is still there and does no harm, but nothing needs to call it.
+
+After you change a DMX fixture's settings by script, call `MarkConfigDirty()`; after you change its address, call `ApplyAddress()` on the fixture. The manager reads AudioLink fixtures every frame, so they need neither.
