@@ -31,7 +31,11 @@ Releases up to 0.3.0-rc.4 shipped per-layout URP prefabs for the Legacy and Vert
 
 The in-place pass recognises the DMX Static, AudioLink Static and AudioLink Laser components.
 
-A migrated mover, par, blinder or discoball keeps its tint relative to the original prefab's default rather than its raw value. The original fixtures mostly default to a tint of 2, and this package's movers and discoballs to 1, so a fixture you never changed arrives at this package's default and glows like a freshly placed one. If a setting can't be carried across, the Console says which one, once per run, and the new fixture keeps its prefab's value.
+A migrated mover, par, blinder or discoball keeps its tint relative to the original prefab's default rather than its raw value. The original fixtures mostly default to a tint of 2, and this package's movers and discoballs to 1, so a fixture you never changed arrives at this package's default and glows like a freshly placed one.
+
+An AudioLink mover's Cone Width becomes its spot angle the same way: the original spot's width of 2.25 gives this package's 25°, the wash's 2.7 gives 60°, and a wider or narrower cone scales in the same share, never under 5°. Pars and blinders keep their spot angle, because the original's Cone Width never changed their light. A script you're porting that set `ConeWidth` on an AudioLink fixture can do the same at runtime: `light.spotAngle = light.SpotAngleForLegacyConeWidth(width);` on the fixture's AudioLink realtime light.
+
+If a setting can't be carried across, the Console says which one, once per run, and the new fixture keeps its prefab's value.
 
 ## Which versions it runs on
 
