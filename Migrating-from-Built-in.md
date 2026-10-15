@@ -25,7 +25,7 @@ The 5-channel Vertical light bar has no URP prefab and is left where it is; the 
 
 AudioLink fixtures come across only when AudioLink is installed, since their URP components need it. Without it the tool migrates the DMX fixtures, leaves the AudioLink ones where they are and lists them in the summary; install AudioLink and run it again to bring them across.
 
-0.3.0-rc.1 and earlier shipped per-layout URP prefabs, and 0.2.0-rc.6 and earlier migrated Legacy and Vertical fixtures onto them. They now sit under `Runtime/Prefabs/DMX/Superseded/` with the Legacy and Vertical managers, and running the sibling pass again over such a scene doesn't add a second fixture beside them. **VRSL → URP → Replace Superseded Prefabs in Scene** moves the open scene, or the prefab open in Prefab Mode, onto the single prefabs, keeping what was set on each instance and each manager's DMX Input. It doesn't need the original package. The superseded prefabs will be removed in a later release.
+Releases up to 0.3.0-rc.4 shipped per-layout URP prefabs for the Legacy and Vertical layouts, and 0.2.0-rc.6 and earlier migrated Legacy and Vertical fixtures onto them. They're gone now: a scene that still holds one shows a Missing Prefab in its place, and running the sibling pass over it again adds a second fixture beside each one. Open such a scene with 0.3.0-rc.4 or earlier and run **VRSL → URP → Replace Superseded Prefabs in Scene** first, which moves it onto the single prefabs and keeps what was set on each instance and each manager's DMX Input.
 
 The in-place pass recognises the DMX Static, AudioLink Static and AudioLink Laser components.
 

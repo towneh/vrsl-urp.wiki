@@ -263,7 +263,6 @@ The prefabs ship under `Runtime/Prefabs/`:
 |---|---|
 | `Runtime/Prefabs/DMX/` | The DMX manager and every DMX fixture: the 13-channel movers, par and blinder, the 5-channel par, blinder and point bar, the flasher, laser, light bars, 6x4 strobe, discoball and example surface. One set serves every grid layout: set the manager's DMX Input to the one the world uses |
 | `Runtime/Prefabs/AudioLink/` | The AudioLink manager and fixtures (movers, par, blinder, discoball, laser, flasher, light bar), plus AudioLink controller prefabs |
-| `Runtime/Prefabs/DMX/Superseded/` | The per-layout fixtures and the Legacy and Vertical managers earlier releases shipped, kept so scenes that use them still open. **VRSL → URP → Replace Superseded Prefabs in Scene** moves a scene onto the prefabs above. They'll be removed in a later release |
 
 URP prefabs are standalone: they ship without the legacy `*_Static` sibling component and without the volumetric mesh GameObject. The Realtime light component is the sole authoring surface, and the volumetric pass renders the cone.
 
