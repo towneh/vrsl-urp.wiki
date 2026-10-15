@@ -23,6 +23,8 @@ Legacy fixtures are recognised from both places the original package kept them: 
 
 The 5-channel Vertical light bar has no URP prefab and is left where it is; the summary names it so nothing is passed over silently.
 
+Light stencils don't come across. This package has no light stencil, so the original package's stencil masks (the `VRSL-StencilMask-*` prefabs, or anything on the Light Stencil or Light Restoration Stencil material or shader) no longer keep light off anything. Both menu items list any they find in the scene and leave them for you to delete; clicking an entry's Console line selects it. To keep fixture light off an area, aim the fixtures away from it, narrow their cone or shorten their range. A fixture still lights a surface on the far side of a wall, because the lights cast no shadows (only short contact shadows). Beams stop at whatever stands in front of them, and flares and lasers hide behind what blocks them.
+
 AudioLink fixtures come across only when AudioLink is installed, since their URP components need it. Without it the tool migrates the DMX fixtures, leaves the AudioLink ones where they are and lists them in the summary; install AudioLink and run it again to bring them across.
 
 Releases up to 0.3.0-rc.4 shipped per-layout URP prefabs for the Legacy and Vertical layouts, and 0.2.0-rc.6 and earlier migrated Legacy and Vertical fixtures onto them. They're gone now: a scene that still holds one shows a Missing Prefab in its place, and running the sibling pass over it again adds a second fixture beside each one. Open such a scene with 0.3.0-rc.4 or earlier and run **VRSL → URP → Replace Superseded Prefabs in Scene** first, which moves it onto the single prefabs and keeps what was set on each instance and each manager's DMX Input.
