@@ -37,7 +37,7 @@ values.
 The pieces:
 
 ```
-BasisMediaPlayer ──OnUserDataReceived──▶ BasisUserDataToVRSLDMX ──IVRSLDMXChannelSource──▶ VRSL_URPLightManager
+BasisMediaPlayer ──OnUserDataReceived──▶ BasisUserDataToVRSLDMX ──IVRSLDMXChannelSource──▶ VRSL_DMXURPLightManager
    (raises every SEI user-data            (keeps Truss's UUID, verifies             (scatters the blocks into
     message, any UUID, at the              the record, hands over blocks)            the channel buffer)
     frame it belongs to)
@@ -52,7 +52,7 @@ without it they are plain components for a scene-owned player.
 1. A `BasisMediaPlayer` showing the stream, set up as for any other source.
 2. `BasisUserDataToVRSLDMX` (menu: *VRSL → URP → DMX Config → Add Basis DMX Record
    Source (SEI)*) on any GameObject, with **Player** pointing at that player.
-3. A `VRSL_URPLightManager` in the scene. The component registers itself as the
+3. A `VRSL_DMXURPLightManager` in the scene. The component registers itself as the
    manager's channel source when enabled and clears the registration when disabled.
 4. Fixtures patched as usual. Universes are addressed the way a desk counts them:
    the stream's universe 0 is VRSL's universe 1.
@@ -151,7 +151,7 @@ on its own clock, 30 a second unless told otherwise.
 
 No Basis packages are needed; the source is in the core assembly.
 
-1. A `VRSL_URPLightManager` in the scene and fixtures patched as usual. Universes count
+1. A `VRSL_DMXURPLightManager` in the scene and fixtures patched as usual. Universes count
    the way a desk counts them: the stream's universe 0 is VRSL's universe 1.
 2. `VRSLTrussOscDmxSource` on any GameObject (menu: *VRSL → URP → DMX Config → Add Truss
    OSC DMX Source*). It listens in Play mode on port 12100, on every adapter.
@@ -414,7 +414,7 @@ The manager calls `TryGetBlocks` once per frame. The contract:
 - A block naming a universe at or above `UniverseCount` is dropped; a run passing
   slot 512 or the end of the values array is truncated. Both quietly unless the
   manager's debug logs are on.
-- Register with `VRSL_URPLightManager.Instance.ChannelSource = this` in `OnEnable`,
+- Register with `VRSL_DMXURPLightManager.Instance.ChannelSource = this` in `OnEnable`,
   and clear it in `OnDisable` if it still points at you. The manager can come up
   after your component, so check again in `Update` if your source may enable first.
 

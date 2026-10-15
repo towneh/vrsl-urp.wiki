@@ -6,7 +6,7 @@ The fixture types, how to patch a DMX fixture so it reads the desk, and how to s
 
 | Component | Driven by | Manager |
 |---|---|---|
-| `VRStageLighting_DMX_RealtimeLight` | Channel values from a desk | `VRSL_URPLightManager` |
+| `VRStageLighting_DMX_RealtimeLight` | Channel values from a desk | `VRSL_DMXURPLightManager` |
 | `VRStageLighting_AudioLink_RealtimeLight` | AudioLink's audio analysis | `VRSL_AudioLinkURPLightManager` |
 
 A scene can carry both paths, each with its own manager and its own fixtures. The prefabs under `Runtime/Prefabs/` are fixture bodies with the right component already on them. They are the quickest way to a working rig. A DMX fixture prefab works on any grid layout, since the layout is set once on the manager (see [[DMX Sources]]), so the one set under `Runtime/Prefabs/DMX/` serves whatever layout the world uses.

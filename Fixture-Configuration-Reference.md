@@ -21,7 +21,7 @@ Three menu utilities under `VRSL → URP` cover scene-level setup. All are idemp
 
 | Menu | Effect |
 |---|---|
-| **VRSL → URP → Add Light Manager to Active Scene** | Creates a `VRSL URP Light Manager` GameObject in the active scene with the compute, light-cull, lighting, surface-properties and volumetric shader references assigned. |
+| **VRSL → URP → Add Light Manager to Active Scene** | Creates a `VRSL DMX URP Light Manager` GameObject in the active scene with the compute, light-cull, lighting, surface-properties and volumetric shader references assigned. |
 | **VRSL → URP → AudioLink Config → Setup AudioLink Realtime Lights in Scene** | Adds `VRStageLighting_AudioLink_RealtimeLight` to every AudioLink mover spotlight in the active scene and wires up pan/tilt transforms. |
 | **VRSL → URP → Validate Renderer Setup** | Reads the active pipeline asset, its renderers and the open scene, and reports which renderer each camera uses, the rendering and depth-priming modes, whether the prepass layer mask covers the layers your fixtures sit on, and any opaque shader here without both depth passes. **Read-only: it changes nothing.** |
 
@@ -35,7 +35,7 @@ The remainder of this document describes the per-fixture fields exposed in the i
 
 ## Manager Setup
 
-### DMX: `VRSL_URPLightManager`
+### DMX: `VRSL_DMXURPLightManager`
 
 | Field | Asset |
 |---|---|
@@ -244,7 +244,7 @@ caught by looking at the fixtures with priming on.
 fixture.ApplyAddress();
 
 // DMX: after changing any other fixture config field
-VRSL_URPLightManager.Instance.MarkConfigDirty();
+VRSL_DMXURPLightManager.Instance.MarkConfigDirty();
 ```
 
 Fixtures switched on or off, added or removed, need no call: both managers follow them by the next frame. A realtime fixture whose component is switched off casts no light, and its body keeps glowing with the show. `RefreshFixtures()` on either manager still works and is never needed.

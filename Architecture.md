@@ -41,7 +41,7 @@ The pipeline lives in the `Towneh.VRSL.URP` assembly, which targets URP 17.4 or 
 
 AudioLink is not a dependency. The AudioLink manager, its passes and the AudioLink fixture components are in `Towneh.VRSL.URP.AudioLink` (their inspectors and the setup command in `Towneh.VRSL.URP.AudioLink.Editor`), which compile only when `com.llealloo.audiolink` is installed, the same way the Basis integration compiles only with the Basis media player. The core never names an AudioLink type. The tools that span both paths (the benchmark, quality presets, the control panel, renderer validation, wiring repair) reach the AudioLink manager through internal interfaces, and the AudioLink manager registers its path and its wiring table when it loads. The AudioLink fixture shaders read AudioLink's texture through `VRSL-AudioLink-Data.hlsl`, which declares the few layout positions and helpers they use, so they compile without AudioLink too.
 
-The two managers (`VRSL_URPLightManager` for DMX, `VRSL_AudioLinkURPLightManager` for AudioLink) inject their render passes at runtime by subscribing to `RenderPipelineManager.beginCameraRendering` and calling `EnqueuePass` directly on each camera's `ScriptableRenderer`. There is no `ScriptableRendererFeature` to add to the URP Renderer asset, so the package works without any renderer-asset authoring step.
+The two managers (`VRSL_DMXURPLightManager` for DMX, `VRSL_AudioLinkURPLightManager` for AudioLink) inject their render passes at runtime by subscribing to `RenderPipelineManager.beginCameraRendering` and calling `EnqueuePass` directly on each camera's `ScriptableRenderer`. There is no `ScriptableRendererFeature` to add to the URP Renderer asset, so the package works without any renderer-asset authoring step.
 
 Surface data comes through a VRSL-owned prepass (`VRSLSurfacePrepass`) that renders opaque scene geometry into non-MSAA RTs, twice at most:
 
@@ -118,7 +118,7 @@ Both data sources (DMX, AudioLink) write the same `VRSLLightData` struct, so the
 
 ### Differences between data sources
 
-| Aspect | DMX (`VRSL_URPLightManager`) | AudioLink (`VRSL_AudioLinkURPLightManager`) |
+| Aspect | DMX (`VRSL_DMXURPLightManager`) | AudioLink (`VRSL_AudioLinkURPLightManager`) |
 |---|---|---|
 | Intensity / colour | DMX dimmer, RGB, strobe channels in the CRT chain | AudioLink band amplitude × bandMultiplier; theme / chord / texture colour |
 | Direction | Pan/tilt channels decoded on the GPU via Rodrigues rotation | `tiltTransform.forward` read on the CPU each frame |
@@ -670,7 +670,7 @@ at, and the benchmark rows carry it for the camera they measured.
 |---|---|---|
 | `Runtime/Scripts/VRStageLighting_DMX_RealtimeLight.cs` | Towneh.VRSL.URP | DMX per-fixture config component |
 | `Runtime/Integrations/AudioLink/VRStageLighting_AudioLink_RealtimeLight.cs` | Towneh.VRSL.URP.AudioLink | AudioLink per-fixture config component |
-| `Runtime/Scripts/VRSL_URPLightManager.cs` | Towneh.VRSL.URP | DMX manager singleton |
+| `Runtime/Scripts/VRSL_DMXURPLightManager.cs` | Towneh.VRSL.URP | DMX manager singleton |
 | `Runtime/Integrations/AudioLink/VRSL_AudioLinkURPLightManager.cs` | Towneh.VRSL.URP.AudioLink | AudioLink manager singleton |
 | `Runtime/Scripts/VRSLDMXLightPasses.cs` | Towneh.VRSL.URP | DMX pass classes (compute + surface + volumetric) |
 | `Runtime/Integrations/AudioLink/VRSLAudioLinkLightPasses.cs` | Towneh.VRSL.URP.AudioLink | AudioLink pass classes |

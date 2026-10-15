@@ -90,7 +90,7 @@ public class DmxInputSync : BasisNetworkBehaviour
 
     void Apply()
     {
-        var manager = VRSL_URPLightManager.Instance;
+        var manager = VRSL_DMXURPLightManager.Instance;
         if (manager != null) manager.SetDmxInput(input);
     }
 }
@@ -102,4 +102,4 @@ If the video output frames more than one layout's grid, turn on its **Follow Man
 
 ## Writing your own source
 
-A component that implements `IVRSLDMXChannelSource` hands the manager blocks of channel values by universe and start address. Once assigned to `VRSL_URPLightManager.Instance.ChannelSource`, the manager asks it for blocks every frame until it is cleared, and the lights read them under Stream data. The reference covers the interface, the timing rules for movement smoothing, and the menu that reads the buffer back through the shader.
+A component that implements `IVRSLDMXChannelSource` hands the manager blocks of channel values by universe and start address. Once assigned to `VRSL_DMXURPLightManager.Instance.ChannelSource`, the manager asks it for blocks every frame until it is cleared, and the lights read them under Stream data. The reference covers the interface, the timing rules for movement smoothing, and the menu that reads the buffer back through the shader.
