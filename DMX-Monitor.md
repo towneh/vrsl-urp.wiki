@@ -77,7 +77,7 @@ the channel does for it. The role comes from the fixture's own layout, so a 5-ch
 static reports `dimmer / red / green / blue / strobe` and a 13-channel fixture reports the
 full pan / tilt / zoom / dimmer / strobe / RGB / gobo / smoothing set.
 
-Both `VRStageLighting_DMX_RealtimeLight` and `VRStageLighting_DMX_Static` are scanned. The
+Both `VRSLDMXRealtimeLight` and `VRSLDMXStatic` are scanned. The
 list is rebuilt when the hierarchy changes, not per frame.
 
 ## Verify

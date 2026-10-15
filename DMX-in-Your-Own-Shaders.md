@@ -66,7 +66,7 @@ component, isn't something the public reads follow.
 
 ## Driving it from a fixture component
 
-`VRStageLighting_DMX_Static` writes its settings onto every renderer in its **Obj Renderers**
+`VRSLDMXStatic` writes its settings onto every renderer in its **Obj Renderers**
 list through a material property block, whatever shader the renderer has. Put your renderer on
 that list, declare the properties you use, and your shader gets the fixture's address and
 switches. The ones a DMX shader usually wants:

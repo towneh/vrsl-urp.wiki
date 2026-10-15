@@ -22,7 +22,7 @@ Three menu utilities under `VRSL → URP` cover scene-level setup. All are idemp
 | Menu | Effect |
 |---|---|
 | **VRSL → URP → Add Light Manager to Active Scene** | Creates a `VRSL DMX URP Light Manager` GameObject in the active scene with the compute, light-cull, lighting, surface-properties and volumetric shader references assigned. |
-| **VRSL → URP → AudioLink Config → Setup AudioLink Realtime Lights in Scene** | Adds `VRStageLighting_AudioLink_RealtimeLight` to every AudioLink mover spotlight in the active scene and wires up pan/tilt transforms. |
+| **VRSL → URP → AudioLink Config → Setup AudioLink Realtime Lights in Scene** | Adds `VRSLAudioLinkRealtimeLight` to every AudioLink mover spotlight in the active scene and wires up pan/tilt transforms. |
 | **VRSL → URP → Validate Renderer Setup** | Reads the active pipeline asset, its renderers and the open scene, and reports which renderer each camera uses, the rendering and depth-priming modes, whether the prepass layer mask covers the layers your fixtures sit on, and any opaque shader here without both depth passes. **Read-only: it changes nothing.** |
 
 The managers inject their render passes at runtime via `RenderPipelineManager.beginCameraRendering`, so there is no `ScriptableRendererFeature` to add to the URP Renderer asset. This is what lets the package work in environments where users do not author the renderer asset (notably VRChat worlds, where the renderer is owned by the VRChat client).
@@ -115,7 +115,7 @@ each control on the panel does is in [Performance and Quality](Performance-and-Q
 
 ## Fixture Authoring: Shared Fields
 
-These fields appear on both `VRStageLighting_DMX_RealtimeLight` and `VRStageLighting_AudioLink_RealtimeLight`:
+These fields appear on both `VRSLDMXRealtimeLight` and `VRSLAudioLinkRealtimeLight`:
 
 | Field | Notes |
 |---|---|
@@ -147,7 +147,7 @@ DMX movers get pan/tilt from the DMX channels and apply Rodrigues rotation on th
 
 ## DMX-Specific Authoring
 
-`VRStageLighting_DMX_RealtimeLight`:
+`VRSLDMXRealtimeLight`:
 
 | Field | Notes |
 |---|---|
@@ -164,7 +164,7 @@ DMX movers get pan/tilt from the DMX channels and apply Rodrigues rotation on th
 | `curveMod` | How the cast light and the body glow ramp with the dimmer: 2 matches the stock body surface, 1 is the gentlest curve. Sent to the body as `_CurveMod` in place of its material's. |
 | `shellEmissionTint` | How brightly the body and flare glow, multiplying the colour the desk sends. The stock pars and blinders use 2, the movers 1. |
 
-To re-patch a fixture while the world runs, set any of the four address fields from a script and then call `ApplyAddress()` on the fixture. The beam and the fixture body both move to the new address from the next frame. `VRStageLighting_DMX_Static` has the same call for shader-driven fixtures. Calling it with the address unchanged changes nothing.
+To re-patch a fixture while the world runs, set any of the four address fields from a script and then call `ApplyAddress()` on the fixture. The beam and the fixture body both move to the new address from the next frame. `VRSLDMXStatic` has the same call for shader-driven fixtures. Calling it with the address unchanged changes nothing.
 
 The full per-fixture channel layout (offsets relative to `dmxChannel`):
 
@@ -187,7 +187,7 @@ With `use5ChannelMode` enabled this collapses to the 5-channel static form (dimm
 
 ## AudioLink-Specific Authoring
 
-`VRStageLighting_AudioLink_RealtimeLight`:
+`VRSLAudioLinkRealtimeLight`:
 
 | Field | Notes |
 |---|---|

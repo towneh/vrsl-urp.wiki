@@ -6,8 +6,8 @@ The fixture types, how to patch a DMX fixture so it reads the desk, and how to s
 
 | Component | Driven by | Manager |
 |---|---|---|
-| `VRStageLighting_DMX_RealtimeLight` | Channel values from a desk | `VRSL_DMXURPLightManager` |
-| `VRStageLighting_AudioLink_RealtimeLight` | AudioLink's audio analysis | `VRSL_AudioLinkURPLightManager` |
+| `VRSLDMXRealtimeLight` | Channel values from a desk | `VRSL_DMXURPLightManager` |
+| `VRSLAudioLinkRealtimeLight` | AudioLink's audio analysis | `VRSL_AudioLinkURPLightManager` |
 
 A scene can carry both paths, each with its own manager and its own fixtures. The prefabs under `Runtime/Prefabs/` are fixture bodies with the right component already on them. They are the quickest way to a working rig. A DMX fixture prefab works on any grid layout, since the layout is set once on the manager (see [[DMX Sources]]), so the one set under `Runtime/Prefabs/DMX/` serves whatever layout the world uses.
 
@@ -65,6 +65,6 @@ The ball turns with its dots, about the fixture's up axis at the same speed, whi
 
 ## Switching fixtures on and off at runtime
 
-The manager follows its realtime fixtures by itself. Switch a fixture's GameObject, or anything above it, off or on while the world runs, or spawn a fixture prefab, and its light and beam go or come back by the next frame. Switching off the fixture's component (`VRStageLighting_DMX_RealtimeLight` or `VRStageLighting_AudioLink_RealtimeLight`) stops its light and beam too, but its body keeps glowing with the show; switch the GameObject off to hide the whole fixture. However many fixtures switch in one frame, the manager collects them once, so hiding a whole room at a time is fine. `RefreshFixtures()` is still there and does no harm, but nothing needs to call it.
+The manager follows its realtime fixtures by itself. Switch a fixture's GameObject, or anything above it, off or on while the world runs, or spawn a fixture prefab, and its light and beam go or come back by the next frame. Switching off the fixture's component (`VRSLDMXRealtimeLight` or `VRSLAudioLinkRealtimeLight`) stops its light and beam too, but its body keeps glowing with the show; switch the GameObject off to hide the whole fixture. However many fixtures switch in one frame, the manager collects them once, so hiding a whole room at a time is fine. `RefreshFixtures()` is still there and does no harm, but nothing needs to call it.
 
 After you change a DMX fixture's settings by script, call `MarkConfigDirty()`; after you change its address, call `ApplyAddress()` on the fixture. The manager reads AudioLink fixtures every frame, so they need neither.

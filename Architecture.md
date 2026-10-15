@@ -600,7 +600,7 @@ Unity 6 requirements for contributors:
 
 ## Performance Model
 
-- **Per-frame CPU cost is bounded.** DMX uploads the config once at setup and on `MarkConfigDirty()`; AudioLink uploads `N × 112 bytes` per frame. `VRStageLighting_DMX_RealtimeLight.OnValidate` raises a static `ConfigChanged` event the DMX manager subscribes to, so inspector tweaks propagate to the GPU on the next `LateUpdate` without authors needing to call `MarkConfigDirty` themselves. No per-fixture CPU decode; no `Light` component writes; no `MaterialPropertyBlock` push per cone.
+- **Per-frame CPU cost is bounded.** DMX uploads the config once at setup and on `MarkConfigDirty()`; AudioLink uploads `N × 112 bytes` per frame. `VRSLDMXRealtimeLight.OnValidate` raises a static `ConfigChanged` event the DMX manager subscribes to, so inspector tweaks propagate to the GPU on the next `LateUpdate` without authors needing to call `MarkConfigDirty` themselves. No per-fixture CPU decode; no `Light` component writes; no `MaterialPropertyBlock` push per cone.
 - **No GPU→CPU readback** in either path.
 - **No shadow pass penalty.** Bypassing Unity's `Light` component means URP does not generate per-light shadow atlases, which is the choice that makes 100+ fixtures feasible. URP's per-light shadow atlas at scale is the dominant cost in the equivalent `Light`-component approach (one full scene redraw per shadow-casting spot, six per point light).
 - **Per-pixel light cost scales with lights-per-tile, not fixture count.** The tile cull is what bounds it; without `lightCullShader` assigned, both fullscreen passes fall back to iterating every fixture on every pixel, and the volumetric pass tests a march span for each one.
@@ -668,8 +668,8 @@ at, and the benchmark rows carry it for the camera they measured.
 
 | File | Assembly | Purpose |
 |---|---|---|
-| `Runtime/Scripts/VRStageLighting_DMX_RealtimeLight.cs` | Towneh.VRSL.URP | DMX per-fixture config component |
-| `Runtime/Integrations/AudioLink/VRStageLighting_AudioLink_RealtimeLight.cs` | Towneh.VRSL.URP.AudioLink | AudioLink per-fixture config component |
+| `Runtime/Scripts/VRSLDMXRealtimeLight.cs` | Towneh.VRSL.URP | DMX per-fixture config component |
+| `Runtime/Integrations/AudioLink/VRSLAudioLinkRealtimeLight.cs` | Towneh.VRSL.URP.AudioLink | AudioLink per-fixture config component |
 | `Runtime/Scripts/VRSL_DMXURPLightManager.cs` | Towneh.VRSL.URP | DMX manager singleton |
 | `Runtime/Integrations/AudioLink/VRSL_AudioLinkURPLightManager.cs` | Towneh.VRSL.URP.AudioLink | AudioLink manager singleton |
 | `Runtime/Scripts/VRSLDMXLightPasses.cs` | Towneh.VRSL.URP | DMX pass classes (compute + surface + volumetric) |
@@ -694,8 +694,8 @@ at, and the benchmark rows carry it for the camera they measured.
 | `Runtime/Shaders/Shared/VRSLLightingLibrary.hlsl` | — | Struct definitions, attenuation, volumetric evaluation, gobo |
 | `Runtime/Shaders/Shared/VRSLSurfaceBRDF.hlsl` | — | Material capture read-back and BRDF surface evaluation |
 | `Runtime/Shaders/Shared/VRSLTileCulling.hlsl` | — | Read side of the per-tile light list |
-| `Editor/VRStageLighting_DMX_RealtimeLightEditor.cs` | Towneh.VRSL.URP.Editor | DMX custom inspector |
-| `Runtime/Integrations/AudioLink/Editor/VRStageLighting_AudioLink_RealtimeLightEditor.cs` | Towneh.VRSL.URP.AudioLink.Editor | AudioLink custom inspector |
+| `Editor/VRSLDMXRealtimeLightEditor.cs` | Towneh.VRSL.URP.Editor | DMX custom inspector |
+| `Runtime/Integrations/AudioLink/Editor/VRSLAudioLinkRealtimeLightEditor.cs` | Towneh.VRSL.URP.AudioLink.Editor | AudioLink custom inspector |
 | `Runtime/Integrations/AudioLink/Editor/VRSL_AudioLinkURPSetup.cs` | Towneh.VRSL.URP.AudioLink.Editor | Scene-wide AudioLink fixture configuration utility |
 | `Editor/VRSL_LegacyToUrpMigration.cs` | Towneh.VRSL.URP.Editor | BIRP → URP fixture migration, sibling and in-place modes (compiled only when the upstream package is present) |
 | `Editor/VRSL_ShaderValidation.cs` | Towneh.VRSL.URP.Editor | `VRSL → URP → Validate Shaders` — reports shaders that failed to compile |

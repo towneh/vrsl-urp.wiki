@@ -40,7 +40,7 @@ The AudioLink scene lights up as soon as audio plays. The DMX scene stays dark u
 
 1. **Add a light manager.** Run **VRSL → URP → Add Light Manager to Active Scene**. There is one manager for each data path, DMX or AudioLink, and one of each per scene. The manager arrives with every shader and texture reference filled in. Its inspector opens with one status line that says whether it is fully wired. If a reference goes missing, run **VRSL → URP → Repair Manager Wiring**.
 
-2. **Add fixtures.** Drag prefabs in from `Runtime/Prefabs/DMX/` or `Runtime/Prefabs/AudioLink/`. Each is a fixture body with the light component already on it. To light from geometry of your own, add `VRStageLighting_DMX_RealtimeLight` or `VRStageLighting_AudioLink_RealtimeLight` to it. Then point `lensTransform` at the place the light should come from.
+2. **Add fixtures.** Drag prefabs in from `Runtime/Prefabs/DMX/` or `Runtime/Prefabs/AudioLink/`. Each is a fixture body with the light component already on it. To light from geometry of your own, add `VRSLDMXRealtimeLight` or `VRSLAudioLinkRealtimeLight` to it. Then point `lensTransform` at the place the light should come from.
 
    For an AudioLink rig, run **VRSL → URP → AudioLink Config → Setup AudioLink Realtime Lights in Scene**. It adds and wires the component on every AudioLink mover in the scene.
 
