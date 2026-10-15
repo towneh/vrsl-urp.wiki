@@ -12,6 +12,7 @@ This wiki is the package's documentation. The guides say how to do things, in or
 | [[Fixtures]] | The fixture types, patching DMX fixtures, setting up AudioLink fixtures, movers |
 | [[DMX Sources]] | Getting DMX into the world: as a video grid, or as bytes inside a live stream |
 | [[DMX Monitor]] | Seeing every channel live, and which path the fixtures are reading |
+| [[DMX in Your Own Shaders]] | Making a shader of your own react to the desk, and porting one from VR Stage Lighting |
 | [[Performance and Quality]] | The quality level, what things cost, and measuring your own scene |
 | [[Mirrors and Secondary Cameras]] | What mirrors, portals and camera props get, and what each choice costs |
 | [[Troubleshooting]] | Symptoms, causes, and the four tools that separate them |

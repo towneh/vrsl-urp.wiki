@@ -40,7 +40,7 @@ The remainder of this document describes the per-fixture fields exposed in the i
 | Field | Asset |
 |---|---|
 | `dmxInput` | **DMX Input**: where the lights take their DMX from. Horizontal grid, Vertical grid or Legacy grid reads that layout from the video; Stream data reads the channel source and is dark without one. Drawn above Quality. `SetDmxInput(int)` changes it while the world runs, 0 to 3 in that order (see [DMX Sources](DMX-Sources)). |
-| `gridTextures` | A **Grid Textures** asset: for each layout, the CRTs that decode it (main, movement, strobe output, strobe timings, spin timer). Fills in with the package's own, `Runtime/Textures/RTs/VRSL-DMX-GridTextures.asset`. To decode through CRTs of your own, make one (**Create → VRSL → URP → Grid Textures**, or duplicate the package's) and point the manager at it; never edit the package's. |
+| `gridTextures` | A **Grid Textures** asset: for each layout, the CRTs that decode it (main, movement, strobe output, strobe timings, spin timer), and the raw grid as the video arrives, before smoothing, which shaders of your own read unsmoothed values from ([[DMX in Your Own Shaders]]). Fills in with the package's own, `Runtime/Textures/RTs/VRSL-DMX-GridTextures.asset`. To decode through CRTs of your own, make one (**Create → VRSL → URP → Grid Textures**, or duplicate the package's) and point the manager at it; never edit the package's. |
 | `computeShader` | `VRSLDMXLightUpdate` |
 | `lightCullShader` | `VRSLLightCull`. Builds the per-tile light list. Leave empty to disable tiled culling. |
 | `lightingShader` | `Hidden/VRSL-URP/DeferredLighting` |
