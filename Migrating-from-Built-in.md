@@ -37,7 +37,11 @@ A migrated fixture keeps its tint, global and final intensity and AudioLink band
 
 An AudioLink mover's Cone Width becomes its spot angle the same way: the original spot's width of 2.25 gives this package's 25°, the wash's 2.7 gives 60°, and a wider or narrower cone scales in the same share, never under 5°. Pars and blinders keep their spot angle, because the original's Cone Width never changed their light. A script you're porting that set `ConeWidth` on an AudioLink fixture can do the same at runtime: `light.spotAngle = light.SpotAngleForLegacyConeWidth(width);` on the fixture's AudioLink realtime light.
 
-If a setting can't be carried across, the Console says which one, once per run, and the new fixture keeps its prefab's value.
+If a setting can't be carried across, the Console says which one, once per run, and the new fixture keeps its prefab's value. If you changed a setting on an original that the URP fixture has no place for, such as Cone Length on a DMX fixture, the Console names it for that fixture and the summary counts it, so you can check the URP fixture by hand.
+
+The URP fixtures sit beside the originals, so anything else in the scene that points at an original, such as a lights button's call or a script's field, keeps working until you delete it. Migrate Scene Fixtures doesn't change those. Its summary counts the references into the originals and anything you added to them (a child object or a component), and the Console lists each with where it belongs on the URP fixture: the URP fixture itself, its fixture component, or its part of the same name. Clicking a line selects it. Deal with those before deleting the originals.
+
+The in-place conversion does replace the component, so it moves references to it across: a field that can hold the URP component, or a button's call to a method the URP component also has, points at the new one. A field typed to the original's class can't, and is left empty and named in the Console.
 
 ## Which versions it runs on
 
