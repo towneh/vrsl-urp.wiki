@@ -32,8 +32,9 @@ Stream data.
 ## The four reads
 
 Every read takes an absolute channel number, the one a fixture component writes as
-`_DMXChannel` (below), and returns a value from 0 to 1. Each is a texel load, so all four work
-in the vertex stage as well as the fragment stage, and a shader can move geometry with them.
+`_DMXChannel` (below), and returns a value from 0 to 1. Each samples mip 0 of a grid texture,
+or loads from a buffer under Stream data, so all four work in the vertex stage as well as the
+fragment stage, and a shader can move geometry with them.
 
 | Function | Returns |
 |---|---|

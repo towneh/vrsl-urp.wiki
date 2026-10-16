@@ -9,7 +9,7 @@ What the package costs, the one control that sets it, and how to measure your ow
 | Level | What you get | What it costs |
 |---|---|---|
 | `Off` | Surfaces still lit. No beams, no contact shadows, and nothing allocated for either. | The surface pass alone. |
-| `Standard` | Beams and contact shadows at the budget the package shipped with. The default. | Suits most worlds. |
+| `Standard` | Beams and contact shadows. The default. | Suits most worlds. |
 | `High` | The same look with a finer march through the beams and a longer contact-shadow trace. | More per pixel. Wide cones, long throws and dense haze are where it shows. |
 
 Everything else under **Volumetrics** on the manager, such as density, anisotropy, tint, intensity and scene-fog coupling, changes the look at a fixed price, so you can set those however the scene wants them. At `Off` the inspector greys them out and says why, rather than hiding them.
@@ -34,7 +34,7 @@ What each control does to what that visitor sees:
 
 | Control | What changes |
 |---|---|
-| **Master/Final Intensity** | Everything below at once. At zero the rig is dark and the room is lit by whatever else is in it. |
+| **Master/Final Intensity** | The five intensity sliders below at once (not Bloom). At zero the rig is dark and the room is lit by whatever else is in it. |
 | **Fixture Intensity** | How brightly the fixture bodies and lens flares glow. The light they cast is unaffected, so at zero the room is still lit by fixtures that look switched off. |
 | **Volumetric Intensity** | How strong the beams in the air are. At zero the beams are gone and the light landing on surfaces is untouched. Halfway is half of what the scene was set to, whatever that was. |
 | **Light Intensity** | How much light the fixtures cast on surfaces, avatars and props. The beams dim with it, since they are the same light seen in the haze. Halfway is half of what the scene was set to. |

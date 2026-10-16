@@ -25,7 +25,7 @@ Three menu utilities under `VRSL → URP` cover scene-level setup. All are idemp
 | **VRSL → URP → AudioLink Config → Setup AudioLink Realtime Lights in Scene** | Adds `VRSLAudioLinkRealtimeLight` to every AudioLink mover spotlight in the active scene and wires up pan/tilt transforms. |
 | **VRSL → URP → Validate Renderer Setup** | Reads the active pipeline asset, its renderers and the open scene, and reports which renderer each camera uses, the rendering and depth-priming modes, whether the prepass layer mask covers the layers your fixtures sit on, and any opaque shader here without both depth passes. **Read-only: it changes nothing.** |
 
-The managers inject their render passes at runtime via `RenderPipelineManager.beginCameraRendering`, so there is no `ScriptableRendererFeature` to add to the URP Renderer asset. This is what lets the package work in environments where users do not author the renderer asset (notably VRChat worlds, where the renderer is owned by the VRChat client).
+The managers inject their render passes at runtime via `RenderPipelineManager.beginCameraRendering`, so there is no `ScriptableRendererFeature` to add to the URP Renderer asset. That lets the package work where the client owns the renderer asset, as in Basis worlds.
 
 `VRSLSurfacePrepass` (enqueued automatically by the manager) captures the surface data the lighting pass shades against. Authored normals come from the same `DepthNormals` / `DepthNormalsOnly` shader tags URP's built-in depth-normals prepass uses, so any opaque shader with a URP `DepthNormals` pass (URP Lit / Poiyomi URP / lilToon URP / Mochie URP) contributes automatically; surfaces drawn by shaders without one fall back to depth-derivative normals. Albedo, smoothness and metallic come from a second draw using the `SurfaceProperties` shader as an override, which keeps each renderer's own material values, and that is what lets a lit surface keep its texture colour. Third-party shader authors do not need to add anything VRSL-specific for either.
 
@@ -51,7 +51,7 @@ The remainder of this document describes the per-fixture fields exposed in the i
 
 On enable, under a grid input, the manager publishes its layout's CRTs as the `_VRSLU_DMX*` globals the fixture bodies sample, and the layout as `_VRSLU_DMXGridLayout`, so no control panel is needed. It switches that layout's CRTs to Realtime and stops any other layout's left running; under Stream data it publishes black in their place and stops them all. It puts every update mode back when it lets go, so Play mode leaves the package's CRT assets as it found them. `disableStrobe` is published as `_VRSLU_StrobeDisabled`, which the strobe output decode reads, so holding strobe open reaches the fixture bodies on every layout as well as the cast light.
 
-A manager saved with 0.2.0-rc.6 named its five decode textures directly. When it is opened in the editor, or its scene is built, it comes up in the layout its old main texture belonged to and is pointed at the package's Grid Textures. One that was pointed at CRTs of its author's own keeps the old reference and warns, until it has a Grid Textures asset made from them. A manager not yet looked at, saved with 0.2.0-rc.6 or added since, whose scene holds an enabled channel source comes up on Stream data, since 0.2.0-rc.6 read a source whenever it was sending; one without keeps its grid.
+A manager saved with its five grid textures as separate fields is moved onto a Grid Textures asset when it is opened in the editor or its scene is built: it comes up in the layout its main texture belonged to, on the package's Grid Textures. One whose textures were its author's own keeps them and warns until it has a Grid Textures asset made from them. A manager seen by the editor for the first time in a scene that holds an enabled channel source comes up on Stream data; otherwise it keeps its grid.
 
 ### AudioLink: `VRSL_AudioLinkURPLightManager`
 
@@ -78,6 +78,19 @@ The AudioLink manager auto-discovers `_AudioTexture` from the global shader prop
 | `contactShadowStrength` | Screen-space contact shadows, 0 to 1. Off at 0, which is the default: each fixture traces the depth buffer towards itself from every lit pixel, the most expensive term in the surface pass. Shadows come only from geometry the camera can see, within the level's trace distance. |
 | `secondaryCameraMode` | What cameras rendering into a texture get: `Match`, `Reduced` (default), `SurfaceOnly` or `Skip`. `Reduced` lights them one level below the scene, with `Standard` stepping down to a mirror-only `Low` level. The *Camera Selection* section of [Architecture](Architecture) has the table. |
 | `forceOwnNormals` | Draw VRSL's own normals prepass even where URP's could be read instead. Costs an opaque draw per camera; for diagnosing lit surfaces that look wrong in a way that changes with the camera angle. |
+| `outputDebugLogs` | Log fixture collection and DMX publishing to the Console on enable. |
+
+### Strobe and movement (DMX manager)
+
+Apart from `disableStrobe`, these apply where DMX arrives as stream data. On a grid the CRT chain does its own strobe and damping, and its materials set those.
+
+| Field | Effect |
+|---|---|
+| `strobeRate` | `StaticFrequencies` (the default): three fixed rates, picked by the channel at 0.2 and 0.5. `Dynamic`: the rate follows the channel value up to `maxStrobeFrequency`. |
+| `strobeMedFrequency` / `strobeHighFrequency` | The static rates between 0.2 and 0.5, and above 0.5. |
+| `maxStrobeFrequency` | The dynamic rate at full. |
+| `disableStrobe` | Holds every strobing fixture fully on, on every input. The control panel's strobe toggle sets it. |
+| `movementSmoothingMax` / `movementSmoothingMin` | Pan and tilt smoothing when a fixture's smoothing channel (+12) reads 0 and full. Lower snaps sooner. |
 
 ### Volumetric tuning (both managers)
 
@@ -86,16 +99,14 @@ Emptying the shader and setting quality to `Off` both stop it being recorded.
 
 | Field | Effect |
 |---|---|
-| `quality` | What the package may spend: `Off`, `Standard` or `High`. `Off` draws no beams and casts no contact shadows; `Standard` is the default; `High` marches more finely and traces further. What each costs is fixed in code; the quality table in [Architecture](Architecture) lists them |
 | `volumetricDensity` | Base scattering density. |
 | `volumetricAnisotropy` | Henyey–Greenstein g (default 0.2; 0 = isotropic; positive forward-scatters). |
 | `volumetricTint` / `volumetricIntensity` | Colour tint and global multiplier. |
 | `coupleToSceneFog` | Multiply density by `unity_FogParams.x` and tint by `unity_FogColor` so a URP VolumeProfile drives shaft brightness globally. |
 
-Everything above except `quality` changes the look at a fixed price, which is why it is
-still yours to set. Step counts, trace lengths and render resolutions are not: each sets
-frame time directly and none can be judged by eye without a profiler, so they belong to
-the level.
+Everything above changes the look at a fixed price, so it is yours to set. Step counts,
+trace lengths and render resolutions set frame time directly and can't be judged by eye,
+so the quality level sets them.
 
 To take the cones out of the air without touching the shader assignment, drop
 `volumetricIntensity` to 0, or set `quality` to `Off`, which also stops the pass being
@@ -106,8 +117,8 @@ recorded and the targets being allocated.
 `VRSL-LocalUIControlPanel` is an optional in-world panel for the local user, and nothing in
 a scene depends on it. It finds the scene's managers on start and adjusts `quality`,
 `volumetricIntensity`, `lightIntensity` and `disableStrobe` on them, each as a share of
-what the scene was authored to, and acts on the fixture materials for the body glow, the
-lens flares, the discoball and the lasers. Those materials are shared assets, so a change
+what the scene was authored to. It also acts on the fixture materials for the body glow,
+the lens flares and the lasers, and on each discoball's Global Intensity. Those materials are shared assets, so a change
 reaches every fixture using them. Nothing the panel sets leaves the local client. What
 each control on the panel does is in [Performance and Quality](Performance-and-Quality).
 
@@ -119,29 +130,17 @@ These fields appear on both `VRSLDMXRealtimeLight` and `VRSLAudioLinkRealtimeLig
 
 | Field | Notes |
 |---|---|
-| `fixtureType` | `MoverSpotlight`, `MoverWashlight`, `StaticBlinder`, `StaticParLight`, `StaticPointLight`, `Discoball`, `Custom`. Drives inspector field visibility and sets the wash-vs-spot inner-cone ratio (wash 0.65 = flat-bright with long feather; spot/static 0.5 = falloff over the outer half). `StaticPointLight` emits omnidirectionally: the manager forces point mode for it and the inspector hides the spot, cone, pan/tilt, and gobo fields. `Discoball` is a point light whose dots come from the manager's cubemap; see [Fixtures](Fixtures). |
+| `fixtureType` | `MoverSpotlight`, `MoverWashlight`, `StaticBlinder`, `StaticParLight`, `StaticPointLight` (DMX only), `Discoball`, `Custom`. Drives inspector field visibility and sets the wash-vs-spot inner-cone ratio (wash 0.65 = flat-bright with long feather; spot/static 0.5 = falloff over the outer half). `StaticPointLight` emits omnidirectionally: the manager forces point mode for it and the inspector hides the spot, cone, pan/tilt, and gobo fields. `Discoball` is a point light whose dots come from the manager's cubemap; see [Fixtures](Fixtures). |
 | `maxIntensity` | Output at full DMX / full amplitude, on the same scale as a URP spot light's **Intensity** value. A fixture at full output with Final and Global Intensity at 1 matches a URP spot set to the same number, so you can calibrate against a reference light instead of by eye. |
 | `range` | Attenuation range in metres. |
 | `spotAngle` (AudioLink) / `minSpotAngle` & `maxSpotAngle` (DMX) | Outer cone angle in degrees. DMX channel +4 lerps between min and max. |
 | `isPointLight` | Emit as a point light instead of a spot. |
 | `emitterDepth` | (m) Pushes the cone apex back along the light direction so the cone arrives at the lens with finite radius `emitterDepth × tan(halfAngle)`. Default 0 reproduces a point source. As a starting point: an LED-bar fixture with a 30° outer half-angle reads well at `emitterDepth ≈ 0.3–0.5 m`. |
-| `lensTransform` | Optional child `Transform`. When assigned, the cone's apex projects from the lens position instead of the prefab root — useful on hung mover prefabs where the prefab root sits at the truss-clamp. URP DMX and AudioLink mover prefabs ship with a baked `LensTransform` child; leave empty for fixtures whose root already sits at the lens. On a `Discoball` it is the ball: the dots come from its centre and it turns with them. The discoball prefabs set it to their sphere. |
+| `lensTransform` | Optional child `Transform`. When assigned, the cone's apex projects from the lens position, which matters on a hung mover whose root sits at the truss clamp. The DMX mover prefabs ship with a `LensTransform` child. Left empty, a DMX light comes from the centre of its first body renderer, or its root if it has none; an AudioLink mover takes its origin from `panTransform` while pan/tilt is on, and other AudioLink lights from their root. On a `Discoball` it is the ball: the dots come from its centre and it turns with them. The discoball prefabs set it to their sphere. |
 | `fixtureShellRenderers` | The fixture's body and, on a blinder, its lens flare. The Realtime light pushes a `MaterialPropertyBlock` to each so it lights from the same DMX or AudioLink data as the light. The block carries the fixture's tint and intensities as well, which replace the material's own on those renderers. Every stock realtime fixture lists its body except the discoball, whose sphere has nothing to drive. A body left off the list glows however its material says, which for a par or blinder body is full brightness whatever the desk sends. |
-| `goboIndex` | Selects a slot in the manager's shared gobo wheel. AudioLink uses 1-based indexing (1 = open beam, 2–8 = shaped gobos). |
-| `goboSpinSpeed` | Bipolar rotation speed for the projected gobo (negative = CCW, positive = CW). |
-
-### Pan/tilt (movers only)
-
-| Field | Notes |
-|---|---|
-| `enablePanTilt` | Enable for moving-head fixtures. |
-| `panTransform` | Transform rotated on Y for pan. Its world position becomes the light origin. |
-| `tiltTransform` | Transform rotated on X for tilt. Its world forward becomes the light direction. |
-| `maxMinPan` / `maxMinTilt` | Total travel in degrees (±half from centre). |
-| `panOffset` / `tiltOffset` | Per-fixture aim offset. |
-| `invertPan` / `invertTilt` | Reverse direction. |
-
-DMX movers get pan/tilt from the DMX channels and apply Rodrigues rotation on the GPU; the `panTransform` / `tiltTransform` references are unused on the DMX path. AudioLink movers read pan/tilt from the animated transforms each frame, so you must wire your animator to those transforms.
+| `enablePanTilt` | Enable for moving-head fixtures. DMX movers take pan and tilt from the desk and rotate on the GPU. AudioLink movers read `tiltTransform`'s direction each frame, so animate those transforms. |
+| `discoballSpinSpeed` | How fast a discoball's ball and dots turn, in degrees per second; negative turns the other way. |
+| `discoballBeams` | Draw a discoball's dots in the haze as well as on surfaces, at a cubemap fetch per raymarch step across its range. Off by default. |
 
 ---
 
@@ -162,7 +161,12 @@ DMX movers get pan/tilt from the DMX channels and apply Rodrigues rotation on th
 | `enableGoboSpin` | Allow ch+10 to drive gobo spin speed. |
 | `finalIntensity` / `globalIntensity` | User-side intensity caps (0–1). |
 | `curveMod` | How the cast light and the body glow ramp with the dimmer: 2 matches the stock body surface, 1 is the gentlest curve. Sent to the body as `_CurveMod` in place of its material's. |
-| `shellEmissionTint` | How brightly the body and flare glow, multiplying the colour the desk sends. The stock pars and blinders use 2, the movers 1. |
+| `shellEmissionTint` | How brightly the body and flare glow, multiplying the colour the desk sends. The stock pars and blinders use 2, the movers 1. On a discoball it is the colour of the dots. |
+| `maxMinPan` / `maxMinTilt` | Total pan and tilt travel in degrees (±half from centre). |
+| `panOffset` / `tiltOffset` | Per-fixture aim offset. |
+| `invertPan` / `invertTilt` | Reverse direction. |
+| `lightOriginOffset` | World-space offset added to where the light comes from, e.g. (0, -0.5, 0) to drop a ceiling strip's light below it. |
+| `localLightDirection` | The local axis the light shines along. Forward (+Z) by default, as on the movers; up (+Y) for a body whose lens faces local +Y. |
 
 To re-patch a fixture while the world runs, set any of the four address fields from a script and then call `ApplyAddress()` on the fixture. The beam and the fixture body both move to the new address from the next frame. `VRSLDMXStatic` has the same call for shader-driven fixtures. Calling it with the address unchanged changes nothing.
 
@@ -191,14 +195,18 @@ With `use5ChannelMode` enabled this collapses to the 5-channel static form (dimm
 
 | Field | Notes |
 |---|---|
-| `enableAudioLink` | When enabled, intensity is driven by AudioLink amplitude. When disabled, the light runs at full `maxIntensity × finalIntensity` regardless — useful for static fixtures in the same scene. |
+| `enableAudioLink` | When enabled, intensity is driven by AudioLink amplitude. When disabled, the light runs at full `maxIntensity × finalIntensity` regardless, which is how a static fixture lives in an AudioLink scene. |
 | `band` | `Bass` / `LowMids` / `HighMids` / `Treble`. |
 | `delay` | History delay (0 = most recent, 127 = most delayed). Useful for chasing effects across a row of fixtures. |
 | `bandMultiplier` | Sensitivity multiplier: increase it if amplitude reads too low for your audio levels. |
 | `colorMode` | `Emission` (fixed `emissionColor`), `ThemeColor0–3`, `ColorChord`, `ColorTexture` (modern, HSV-normalised), `ColorTextureTraditional` (raw sample). |
 | `emissionColor` | Active when `colorMode == Emission`. Author in HDR for bright fixtures. |
-| `textureSamplingCoordinates` | Active in `ColorTexture` modes — UV into `_AudioTexture` to read the colour from. |
-| `targetToFollow` | Optional aim target. When set, the fixture's tilt transform tracks this object. |
+| `textureSamplingCoordinates` | Active in the `ColorTexture` modes: the UV in the manager's `samplingTexture` (AudioLink's own texture when that is empty) to read the colour from. |
+| `goboIndex` | Selects a slot in the manager's shared gobo wheel, from 1 (1 = open beam, 2–8 = shaped gobos). |
+| `goboSpinSpeed` | Rotation speed for the projected gobo (negative = anticlockwise, positive = clockwise). |
+| `panTransform` | Transform rotated on Y for pan. Its world position becomes the light origin. |
+| `tiltTransform` | Transform rotated on X for tilt. Its world forward becomes the light direction. |
+| `targetToFollow` | Optional aim target. When set, the fixture's tilt transform tracks this object from Start; call `ApplyTargetToFollow()` after changing it later. |
 | `finalIntensity` / `globalIntensity` | User-side intensity caps. |
 
 ### Tuning maxIntensity
@@ -213,29 +221,12 @@ AudioLink amplitude is normalised (0–1), so `maxIntensity` directly controls p
 
 ## Writing a fixture shader: depth passes
 
-Three things, if you are authoring a shader rather than configuring a project.
-
-1. **A shader that draws in the opaque queue range needs a `DepthOnly` pass and a
-   `DepthNormals` one.** Under depth priming URP draws opaque geometry with an `Equal`
-   depth test against a prepass, so a shader that wrote no depth there, or wrote
-   different depth, is dropped from the frame entirely. Both passes, because URP runs
-   one prepass or the other depending on whether anything in the frame has asked it for
-   a normals texture, which screen-space ambient occlusion and screen-space decals both
-   do, and priming tests against whichever one ran. A shader carrying both is correct
-   in either project.
-2. **Whatever the forward vertex stage does, the depth passes must do too.** Pan and
-   tilt rotation, cone width and range scaling, alpha clipping, and the collapse to
-   degenerate geometry that hides a fixture at zero intensity all count. The package's
-   own moving-head shaders declare their depth passes with the same defines, structs
-   and include chain as their forward pass for exactly this reason; copy that shape.
-3. **No scene light is needed for depth.** It comes from the pipeline.
-
-`VRSL → URP → Validate Renderer Setup` is where to start. It names any opaque shader in
-the open scene with a depth pass missing, and any fixture on a layer the prepass
-excludes. It cannot check point 2 above: pass tags say a depth pass is present, never
-that its vertex stage matches the forward one, so a pass that displaces differently or
-clips differently reads as fine there and still vanishes under priming. That one is
-caught by looking at the fixtures with priming on.
+A shader that draws in the opaque queue needs `DepthOnly` and `DepthNormals` passes whose
+vertex stage matches its forward pass (pan and tilt, alpha clipping, any collapse to
+hide the fixture), or it vanishes under depth priming. *Depth requirements* in
+[Architecture](Architecture) says why. **Validate Renderer Setup** names any opaque shader
+in the open scene missing a depth pass; it can't tell whether a depth pass's vertex stage
+matches, so check the fixtures with priming on.
 
 ## Runtime API
 
@@ -249,7 +240,7 @@ VRSL_DMXURPLightManager.Instance.MarkConfigDirty();
 
 Fixtures switched on or off, added or removed, need no call: both managers follow them by the next frame. A realtime fixture whose component is switched off casts no light, and its body keeps glowing with the show. `RefreshFixtures()` on either manager still works and is never needed.
 
-AudioLink's per-frame fields (`band`, `delay`, `bandMultiplier`, `colorMode`, `emissionColor`, `maxIntensity`, `finalIntensity`, `enableAudioLink`, `goboIndex`, `goboSpinSpeed`) are read every `LateUpdate` and do not require a refresh call.
+AudioLink's per-frame fields (`band`, `delay`, `bandMultiplier`, `colorMode`, `emissionColor`, `maxIntensity`, `finalIntensity`, `enableAudioLink`, `goboIndex`, `goboSpinSpeed`) are read every frame and do not require a refresh call.
 
 ---
 
@@ -260,9 +251,9 @@ The prefabs ship under `Runtime/Prefabs/`:
 | Path | Contents |
 |---|---|
 | `Runtime/Prefabs/DMX/` | The DMX manager and every DMX fixture: the 13-channel movers, par and blinder, the 5-channel par, blinder and point bar, the flasher, laser, light bars, 6x4 strobe, discoball and example surface. One set serves every grid layout: set the manager's DMX Input to the one the world uses |
-| `Runtime/Prefabs/AudioLink/` | The AudioLink manager and fixtures (movers, par, blinder, discoball, laser, flasher, light bar), plus AudioLink controller prefabs |
+| `Runtime/Prefabs/AudioLink/` | The AudioLink manager and fixtures (movers, par, blinder, discoball, laser, flasher, light bar), and an example audio source |
 
-URP prefabs are standalone: they ship without the legacy `*_Static` sibling component and without the volumetric mesh GameObject. The Realtime light component is the sole authoring surface, and the volumetric pass renders the cone.
+Movers, pars, blinders, the point bar and the discoballs carry a realtime light and nothing else to author; the volumetric pass draws their beams. The flasher, laser, light bars and 6x4 strobe are shader-driven and carry `VRSLDMXStatic`, or on AudioLink `VRSLAudioLinkStatic` / `VRSLAudioLinkLaser`.
 
 ---
 

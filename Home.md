@@ -23,7 +23,7 @@ This wiki is the package's documentation. The guides say how to do things, in or
 
 | Page | What it lists |
 |---|---|
-| [[Fixture Configuration Reference]] | Every inspector field on both managers and both fixture components, the channel layouts, the prefabs and example scenes |
+| [[Fixture Configuration Reference]] | The inspector fields on both managers and both realtime fixture components, the channel layouts, the prefabs and example scenes |
 | [[DMX Channel Sources]] | The two DMX paths in depth, framing a grid that arrives as picture, and writing a source of your own |
 | [[DMX Monitor]] | The window, view by view |
 | [[Architecture]] | The pipeline, its GPU data, the surface and volumetric passes, the performance model, depth requirements and known limitations |

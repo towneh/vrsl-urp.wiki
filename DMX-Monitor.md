@@ -18,8 +18,7 @@ registered but never heard anything looks exactly like no source at all.
 The monitor separates those. It shows the values themselves, where they came from, and
 how long ago each universe was last heard from.
 
-It never writes a channel. That is deliberate: a diagnostic that can change the signal
-can be the cause of the fault it is being used to chase.
+It only reads. Nothing in it writes a channel.
 
 ## Play mode only
 
@@ -37,8 +36,7 @@ The top box names the path the fixtures are really reading:
 | `Video grid — <layout>` | A grid input. The pixel grid drives the fixtures; a source in the scene shows as `(<source type> on standby)`. |
 | `Stream data — nothing is sending it, lights dark` | Stream data is chosen and nothing is publishing: no source, or one publishing no universes. The fixtures are dark. |
 
-That last one is why the tool exists. From the lights it looks like a show with
-every channel at zero.
+From the lights, that last one looks like a show with every channel at zero.
 
 ## The views
 

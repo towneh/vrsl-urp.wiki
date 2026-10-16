@@ -20,7 +20,7 @@ A scene can carry both paths, each with its own manager and its own fixtures. Th
 | `MoverSpotlight` | A moving head with a tight beam. Pan and tilt. |
 | `MoverWashlight` | A moving head with a broad, soft beam. The cone stays bright across most of its width and feathers at the edge. |
 | `StaticBlinder`, `StaticParLight` | Fixed fixtures. No pan or tilt. The cone points where the body points. |
-| `StaticPointLight` | A fixed fixture that lights in every direction, for practicals and bar lights. |
+| `StaticPointLight` (DMX only) | A fixed fixture that lights in every direction, for practicals and bar lights. |
 | `Discoball` | A mirror ball. A point light whose dots come from a cubemap on the manager, turning about the fixture's up axis at `discoballSpinSpeed`. On DMX it is one channel, the dimmer, with its colour from the fixture's tint; on AudioLink it follows its band like any other fixture. The dots land on surfaces; `discoballBeams` draws them in the haze as well, at a cost per raymarch step, so it is off unless asked for. |
 | `Custom` | Everything shown, nothing assumed. |
 
@@ -30,10 +30,10 @@ A scene can carry both paths, each with its own manager and its own fixtures. Th
 - **`range`** in metres, past which the light stops.
 - **Cone angle.** `spotAngle` on AudioLink fixtures, and on DMX fixtures `minSpotAngle` and `maxSpotAngle`, with the zoom channel moving between the two.
 - **`emitterDepth`** pushes the apex of the cone back inside the fixture, so the beam leaves the lens with a real width rather than from a point. Around 0.3 to 0.5 m tends to read well on an LED bar.
-- **`lensTransform`** is where the light comes from. The prefabs ship with one, and on your own geometry you add an empty child at the lens and assign it, since otherwise the light comes from the object's root.
+- **`lensTransform`** is where the light comes from. The DMX movers ship with one; on your own geometry, add an empty child at the lens and assign it. Without one a DMX light comes from the centre of its first body renderer, or the object's root if it has none; an AudioLink light comes from `panTransform` while pan/tilt is on, otherwise the root.
 - **`fixtureShellRenderers`** are the body renderers, and a blinder's lens flare, that show the same colour and intensity as the light: dark at black, lit as the desk says. On your own geometry, list every renderer that should glow with the fixture.
 
-Movers add `enablePanTilt` and the travel, offset and invert settings for each axis. DMX movers take pan and tilt from the desk and rotate on the GPU. AudioLink movers read the transforms you animate.
+DMX movers add `enablePanTilt` and the travel, offset and invert settings for each axis, and take pan and tilt from the desk. AudioLink movers add `enablePanTilt` with `panTransform` and `tiltTransform`, and read the transforms you animate.
 
 ## Patching a DMX fixture
 

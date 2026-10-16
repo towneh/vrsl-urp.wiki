@@ -1,15 +1,15 @@
 # Mirrors and Secondary Cameras
 
-Every camera that renders into a texture runs the whole light path again: the surface prepass, the tile cull, the lighting pass and the beams. Mirrors, portals and camera props all count, so a world with two mirrors facing the stage draws the rig three times. This control decides what those cameras get, and it is where a world with mirrors spends or saves.
+Every camera that renders into a texture runs the whole light path again: the surface prepass, the tile cull, the lighting pass and the beams. Mirrors, portals and camera props all count, so a world with two mirrors facing the stage draws the rig three times. `secondaryCameraMode` on the manager decides what those cameras get.
 
 ## The policy
 
-`secondaryCameraMode` on the manager has four values. The package decides it per camera, per frame, from the camera alone, so mirrors that appear and disappear at runtime need nothing reset.
+The setting has four values. The package decides it per camera, per frame, from the camera alone, so mirrors that appear and disappear at runtime need nothing reset.
 
 | Value | What a mirror gets | Cost against the main view |
 |---|---|---|
 | `Match` | Lit exactly like the main view, at the scene's level. | The same again per mirror. |
-| `Reduced` (default) | Lit one level below the scene. A scene at `High` renders mirrors at `Standard`, and a scene at `Standard` renders them at `Low`, a level only mirrors get, with beams at half the samples and no contact shadows. | Beams stay in the mirror at a lower price. At `High` this returns about a quarter of what mirrors cost; at `Standard` the saving is small unless the rig is dense. |
+| `Reduced` (default) | Lit one level below the scene. A scene at `High` renders mirrors at `Standard`, and a scene at `Standard` renders them at `Low`, a level only mirrors get, with beams at half the samples and no contact shadows. A scene at `Off` has nothing below it, so its mirrors render at `Off`. | Beams stay in the mirror at a lower price. At `High` this returns about a quarter of what mirrors cost; at `Standard` the saving is small unless the rig is dense. |
 | `SurfaceOnly` | Surface lighting only, with no beams in the mirror. | Removes the larger of the two passes. |
 | `Skip` | No VRSL lighting at all. | Nothing, though a mirror pointed at the rig shows the absence. |
 

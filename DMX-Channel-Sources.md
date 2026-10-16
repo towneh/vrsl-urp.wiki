@@ -56,6 +56,8 @@ without it they are plain components for a scene-owned player.
    manager's channel source when enabled and clears the registration when disabled.
 4. Fixtures patched as usual. Universes are addressed the way a desk counts them:
    the stream's universe 0 is VRSL's universe 1.
+5. The manager's **DMX Input** set to **Stream data**. Under a grid input the source
+   waits on standby.
 
 Fields:
 
@@ -104,8 +106,7 @@ What to read when checking it works:
 
 SEI rides inside the video elementary stream. It survives any path that copies that
 stream through unchanged, which is what a remuxing CDN does (RTSP, MPEG-TS and RTMP
-egress have all been measured carrying it intact, and this package's own end-to-end row
-has run green against VRCDN's TS egress). It does **not** survive a
+egress all carry it intact, VRCDN's TS egress included). It does **not** survive a
 transcode: a path that re-encodes the video drops the lane entirely and silently,
 because the picture keeps working. A remux that runs bitstream filters over the
 video can also strip or rewrite it.
@@ -124,7 +125,7 @@ So when nothing lights:
 | `RecordsDecoded` stays at 0, `RecordsDropped` at 0 | The lane is not in the stream at this end. Re-encoded somewhere on the path, or the relay is not injecting. `truss-detect` against the same URL tells you which. |
 | `RecordsDropped` climbing, `LastResult` = `BadCrc` or `BadMagic` | Something on the path rewrote the bytes. A bitstream filter, or a relay bug. |
 | `LastResult` = `BadPayloadMagic` | The records are Truss's but are probe records from a measurement run, not lighting data. |
-| Decoded climbs, fixtures dark | The patch. Check `UniverseCount` covers the universes the desk is sending, and that fixtures are addressed in the right universe (desk universe 0 is VRSL universe 1). |
+| Decoded climbs, fixtures dark | DMX Input isn't on Stream data, so the source is on standby; the DMX Monitor's header says so. Otherwise the patch: check `UniverseCount` covers the universes the desk is sending, and that fixtures are addressed in the right universe (desk universe 0 is VRSL universe 1). |
 
 ### The record
 
@@ -157,6 +158,8 @@ No Basis packages are needed; the source is in the core assembly.
    OSC DMX Source*). It listens in Play mode on port 12100, on every adapter.
 3. `truss-relay --artnet --osc <this machine>:12100`, with the desk sending it Art-Net.
    On the same machine that is `127.0.0.1:12100`.
+4. The manager's **DMX Input** set to **Stream data**. Under a grid input the source
+   waits on standby.
 
 | Field | What it does |
 | --- | --- |
@@ -208,9 +211,6 @@ of the frame the grid occupies. Nothing surprising here, and the inspector's dra
 handles are enough on their own.
 
 ### Horizontal mode turns the channel space on its side
-
-This is the part that is not guessable, and getting it wrong looks like a lighting
-design rather than a fault.
 
 The same 1560 addresses, three universes, are laid out differently in the two
 spaces. In the **RAW grid RT**, which is 13 cells wide and 120 tall, channel `c`
@@ -265,12 +265,9 @@ so VRSL's stock screen (two units across, mirrored) bakes as it is, and a camera
 frames a little past the screen's edges gives corners a little outside the picture,
 as it filmed.
 
-The component's defaults are left as the identity mapping rather than as any of
-this. The crop belongs to whoever composed the stream, and the turn belongs to
-horizontal mode alone, so there is no set of values that is right in general. An
-identity default is also wrong in a way that shows: the output preview fills with
-the whole frame, which is plainly not a grid, where a default carrying the turn
-would look nearly right on a stream it did not suit.
+The defaults are the identity mapping, because the crop depends on the stream and the
+turn on the layout. On a real stream the preview then shows the whole frame, which is
+plainly not a grid.
 
 ### Checking it
 
@@ -302,25 +299,18 @@ writes again in the first frame back on a grid.
 
 ## Choosing between them
 
-Both lanes can ride the same stream, and in the same stream they arrive together:
-measured through a real player, the records and the picture named the same frame,
-no frames apart. So the choice is not about timing. It is about what the path
-between the desk and the fixture is allowed to do to the data.
+Both lanes can ride the same stream and arrive on the same frame, so choose by what the
+path between the desk and the fixture may do to the data. [DMX Sources](DMX-Sources)
+compares the two; beyond its table:
 
 | | Records (SEI user data) | Pixel grid |
 | --- | --- | --- |
-| Fidelity | The bytes the desk sent. Measured exact on every channel | Lossy by construction, see below |
-| Survives a transcode | No. The lane is dropped, silently | Yes. It is the picture |
-| Needs player support | Yes, the player has to surface SEI user data | No, anything that hands you a texture |
-| Integrity | CRC-32 per record. A damaged record is dropped and counted | None. A corrupt frame lights the rig |
-| Capacity | Whatever fits the bitrate | 3 universes in a 1080p frame, horizontal mode |
-| Costs picture | Nothing | A 1920x208 strip, a fifth of a 1080p frame |
 | Costs bitrate | About 1.7 kB a frame for 3 full universes, near 400 kbit/s at 30 fps. Send only the channels that changed and it drops in proportion | Nothing extra, but the strip takes bits the picture would have had |
 | Values reach fixtures | Straight into the channel buffer | Through the interpolation CRT, so damped and a frame behind |
 
 ### Where the grid loses data, precisely
 
-Three things stand between a grid reading and the value a desk sent.
+Two things stand between a grid reading and the value a desk sent.
 
 **TV range does not hold 256 values.** A normal encode carries luma in 16 to 235,
 which is 220 levels for 256 DMX values, so some values are not distinguishable
@@ -328,22 +318,17 @@ once encoded and a channel reads back up to a unit or two low. Tagging the strea
 PC range round trips exactly, but only on a decoder that honours the tag, so check
 that before relying on it.
 
-**Colour space will curve the values if any stage disagrees.** The grid is data
-wearing a picture's clothes. Sampling an sRGB source into a linear target in linear
+**Colour space will curve the values if any stage disagrees.** Sampling an sRGB source into a linear target in linear
 colour space converts, and nothing converts back: a value of 104 arrives as 35, and
 104 and 105 both arrive as 35, so no later stage can recover them. `BasisVideoRenderTextureOutput`
 handles this for the target it writes. Any other route into the grid RT has to.
 
-### So
+### Which to use
 
-Prefer the records where the path is yours end to end and you can establish it
-carries them, which `truss-detect` against your own egress settles in one run. That
-is the lane that delivers what the desk sent rather than an approximation of it,
-and the only one that can tell you when it did not.
-
-Prefer the grid where the path is not yours, where a CDN may re-encode, or where the
-player cannot surface user data. It is what VRSL has always used and it goes
-everywhere video goes.
+Use the records where the path is yours end to end and `truss-detect` against your
+own egress shows it carries them: they are the exact bytes, and a dropped record is
+counted. Use the grid where a CDN may re-encode or the player can't surface user data;
+it goes everywhere video goes.
 
 Sending both is a reasonable answer for a stream that has to work on paths you do
 not control, but read the next section before treating it as a safety net: nothing

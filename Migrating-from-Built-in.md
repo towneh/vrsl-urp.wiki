@@ -15,7 +15,7 @@ Both appear only while the original package is present, both match fixtures by t
 - **VRSL → URP → Migrate Scene Fixtures (Add URP Siblings)** places the matching URP fixture beside each original, its body where the original's is and pointing the same way, and leaves the original in place. The URP fixture lights the scene under URP while the original keeps rendering under the old path, so you can compare them before deleting the originals.
 - **VRSL → URP → Convert Custom Fixtures In-Place (Component + Material)** swaps the component and the material on fixtures you built yourself rather than from a stock prefab.
 
-The sibling pass recognises every stock fixture prefab in all three grid layouts, Horizontal, Vertical and Legacy, on both the DMX and AudioLink sides: the spot and wash movers, the blinder and par (13 and 5 channel), the laser, the discoball, the flasher, the light bars and the 6x4 strobe. Movers, blinders, pars and the discoball come across as realtime lights; the rest keep the same component they had, since those fixtures are still shader-driven here.
+The sibling pass recognises every stock fixture prefab in all three grid layouts, Horizontal, Vertical and Legacy, on both the DMX and AudioLink sides: the spot and wash movers, the blinder and par (13 and 5 channel), the laser, the discoball, the flasher, the light bars, the 6x4 strobe and the example surface. Movers, blinders, pars, the 5-channel light bar and the discoball come across as realtime lights; the rest keep the same component they had, since those fixtures are still shader-driven here.
 
 A fixture here takes its grid layout from the manager, so a Legacy or Vertical fixture comes across as the same Horizontal URP prefab a Horizontal one does. Set the manager's **DMX Input** to the grid the world's video carries (see [[DMX Sources]]). The Horizontal prefabs carry the original package's v2.4 materials, which were retuned for Horizontal only, so a migrated Legacy or Vertical fixture can look brighter or glossier than the original did.
 
@@ -27,13 +27,11 @@ Light stencils don't come across. This package has no light stencil, so the orig
 
 AudioLink fixtures come across only when AudioLink is installed, since their URP components need it. Without it the tool migrates the DMX fixtures, leaves the AudioLink ones where they are and lists them in the summary; install AudioLink and run it again to bring them across.
 
-Releases up to 0.3.0-rc.4 shipped per-layout URP prefabs for the Legacy and Vertical layouts, and 0.2.0-rc.6 and earlier migrated Legacy and Vertical fixtures onto them. They're gone now: a scene that still holds one shows a Missing Prefab in its place, and running the sibling pass over it again adds a second fixture beside each one. Open such a scene with 0.3.0-rc.4 or earlier and run **VRSL → URP → Replace Superseded Prefabs in Scene** first, which moves it onto the single prefabs and keeps what was set on each instance and each manager's DMX Input.
-
 The in-place pass recognises the DMX Static, AudioLink Static and AudioLink Laser components.
 
 Each URP fixture comes across as its original stood: switched off if the original was, on its layer and tag, and with its light off if the original's fixture component was.
 
-A migrated fixture keeps its tint, global and final intensity and AudioLink band multiplier relative to the original prefab's default rather than as raw values. This package tuned those for its own lighting: the original fixtures mostly default to a tint of 2 where this package's movers and discoballs use 1, and the original AudioLink wash runs at intensity 1 and band multiplier 2.5 where this package's runs at 0.15 and 1. So a fixture you never changed arrives at this package's values and looks like a freshly placed one, and one you changed keeps its share. Everything that decides what a show does comes across as it was: addresses, pan and tilt inversion and ranges, AudioLink switched on or off, band, gobo, strobe and spin. The original DMX wash inverts its pan where this package's doesn't, so a migrated wash keeps inverting it and pans the way your show was programmed.
+A migrated fixture's tint, global and final intensity and AudioLink band multiplier are scaled by the two prefabs' defaults, so a fixture you never changed arrives at this package's values and one you changed keeps its share. Addresses, pan and tilt inversion and ranges, AudioLink on or off, band, gobo, strobe and spin come across as they were. The original DMX wash inverts its pan where this package's doesn't, so a migrated wash keeps inverting it.
 
 An AudioLink mover's Cone Width becomes its spot angle the same way: the original spot's width of 2.25 gives this package's 25°, the wash's 2.7 gives 60°, and a wider or narrower cone scales in the same share, never under 5°. Pars and blinders keep their spot angle, because the original's Cone Width never changed their light. A script you're porting that set `ConeWidth` on an AudioLink fixture can do the same at runtime: `light.spotAngle = light.SpotAngleForLegacyConeWidth(width);` on the fixture's AudioLink realtime light.
 
@@ -48,7 +46,7 @@ The in-place conversion does replace the component, so it moves references to it
 Both menu items need the original package installed and compiling, and a compile error in any package stops every script in the project compiling, this one included.
 
 - **VRSL 2.8 or newer on Unity 6000.4** compiles, with deprecation warnings, and the migration runs as it is.
-- **VRSL 2.7.1 or newer on Unity 6000.5 or newer** doesn't compile: three lines in its editor scripts call `GetInstanceID()`, which 6000.5 removed. Embed the package (move its folder from `Library/PackageCache` into `Packages/`) and change `AssetDatabase.GetAssetPath(this.GetInstanceID())` to `AssetDatabase.GetAssetPath(this)` in `Editor/VRSL_DMXPatchSettings.cs` (two lines) and `Editor/VRSL_FixtureDefinitions.cs` (one).
+- **VRSL 2.8 or newer on Unity 6000.5 or newer** doesn't compile: three lines in its editor scripts call `GetInstanceID()`, which 6000.5 removed. Embed the package (move its folder from `Library/PackageCache` into `Packages/`) and change `AssetDatabase.GetAssetPath(this.GetInstanceID())` to `AssetDatabase.GetAssetPath(this)` in `Editor/VRSL_DMXPatchSettings.cs` (two lines) and `Editor/VRSL_FixtureDefinitions.cs` (one).
 - **VRSL before 2.8** builds its fixtures on UdonSharp, which comes with VRChat's SDK and doesn't support Unity 6, so it doesn't compile in a project this package runs in.
 
 ## Afterwards
@@ -59,5 +57,3 @@ Two things that were true of the old package are not true here, and both remove 
 
 - **No depth light.** The old package needed a scene light for depth and shipped a prefab for it. Depth now comes from the pipeline, so a room with no lights in it at all still lights surfaces and renders beams.
 - **No control panel for the shader globals.** The manager publishes the DMX grid textures itself and switches its decode textures to realtime, so the panel that used to do that is not needed on the URP path. The panel that ships is an optional overlay for the local user, adjusting the managers' quality and intensity; see *The control panel* in [Fixture Configuration Reference](Fixture-Configuration-Reference).
-
-One thing changed on purpose: a DMX fixture at full output is now half as bright as it was, because `maxIntensity` is defined on the same scale as a URP spot light's Intensity. On fixtures that looked right before, double `maxIntensity` or set `curveMod` to 1.
