@@ -31,7 +31,9 @@ Releases up to 0.3.0-rc.4 shipped per-layout URP prefabs for the Legacy and Vert
 
 The in-place pass recognises the DMX Static, AudioLink Static and AudioLink Laser components.
 
-A migrated mover, par, blinder or discoball keeps its tint relative to the original prefab's default rather than its raw value. The original fixtures mostly default to a tint of 2, and this package's movers and discoballs to 1, so a fixture you never changed arrives at this package's default and glows like a freshly placed one.
+Each URP fixture comes across as its original stood: switched off if the original was, on its layer and tag, and with its light off if the original's fixture component was.
+
+A migrated fixture keeps its tint, global and final intensity and AudioLink band multiplier relative to the original prefab's default rather than as raw values. This package tuned those for its own lighting: the original fixtures mostly default to a tint of 2 where this package's movers and discoballs use 1, and the original AudioLink wash runs at intensity 1 and band multiplier 2.5 where this package's runs at 0.15 and 1. So a fixture you never changed arrives at this package's values and looks like a freshly placed one, and one you changed keeps its share. Everything that decides what a show does comes across as it was: addresses, pan and tilt inversion and ranges, AudioLink switched on or off, band, gobo, strobe and spin. The original DMX wash inverts its pan where this package's doesn't, so a migrated wash keeps inverting it and pans the way your show was programmed.
 
 An AudioLink mover's Cone Width becomes its spot angle the same way: the original spot's width of 2.25 gives this package's 25°, the wash's 2.7 gives 60°, and a wider or narrower cone scales in the same share, never under 5°. Pars and blinders keep their spot angle, because the original's Cone Width never changed their light. A script you're porting that set `ConeWidth` on an AudioLink fixture can do the same at runtime: `light.spotAngle = light.SpotAngleForLegacyConeWidth(width);` on the fixture's AudioLink realtime light.
 
