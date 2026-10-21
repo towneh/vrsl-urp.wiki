@@ -7,6 +7,7 @@ From an empty project to a lit rig. Ten minutes if the example scene is enough. 
 - Unity 6000.4 or newer.
 - Universal Render Pipeline 17.4 or newer (the version Unity 6000.4 ships with), in Forward or Forward+ mode. Deferred rendering is not supported.
 - AudioLink 3.1.2 or newer, only if you want fixtures driven by music. A DMX-only rig doesn't need it. Without it the AudioLink fixtures, their light manager, the AudioLink menus and the AudioLink example scene aren't available; install AudioLink later and they appear, and any scene already using them picks them back up.
+- LTCGI 1.7.4 or newer, only if you want video walls to light the fixture bodies. Nothing else needs it; [[Fixtures]] covers turning it on.
 - Windows (D3D11 or D3D12, desktop and PC VR), Android and Quest (Vulkan, multiview), or Linux (Vulkan, desktop or headless server). macOS and iOS aren't supported. The beams are raymarched and the decode runs in compute shaders, and the package hasn't been checked on a Quest headset, so check the look and the frame time there before you ship.
 
 ## Install

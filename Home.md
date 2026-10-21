@@ -9,7 +9,7 @@ This wiki is the package's documentation. The guides say how to do things, in or
 | Guide | What it covers |
 |---|---|
 | [[Getting Started]] | Install, a first rig in ten minutes, and how to tell it is working |
-| [[Fixtures]] | The fixture types, patching DMX fixtures, setting up AudioLink fixtures, movers |
+| [[Fixtures]] | The fixture types, patching DMX fixtures, setting up AudioLink fixtures, movers, lighting bodies with LTCGI |
 | [[DMX Sources]] | Getting DMX into the world: as a video grid, or as bytes inside a live stream |
 | [[DMX Monitor]] | Seeing every channel live, and which path the fixtures are reading |
 | [[DMX in Your Own Shaders]] | Making a shader of your own react to the desk, and porting one from VR Stage Lighting |

@@ -65,7 +65,7 @@ The ball turns with its dots, about the fixture's up axis at the same speed, whi
 
 ## Lighting fixture bodies with LTCGI screens
 
-With [LTCGI](https://github.com/PiMaker/ltcgi) in the project, a video wall can light the fixtures' housings as it lights the room. The par, blinder, flasher and light bar bodies and the spot and wash mover bodies take it; the multi-channel bar, the 6x4 strobe and the AudioLink bodies don't. It's off by default, and a project without LTCGI needs nothing.
+With [LTCGI](https://github.com/PiMaker/ltcgi) 1.7.4 or newer in the project, a video wall can light the fixtures' housings as it lights the room. The par, blinder, flasher and light bar bodies and the spot and wash mover bodies take it; the multi-channel bar, the 6x4 strobe and the AudioLink bodies don't. It's off by default, and a project without LTCGI needs nothing.
 
 To switch it on, leave the package's materials alone and make your own:
 
@@ -73,9 +73,9 @@ To switch it on, leave the package's materials alone and make your own:
 2. On the variant, tick **Lit by LTCGI Screens**. It's the variant's only change, so anything the package changes on the original later still reaches it.
 3. Put the variant on your fixtures' body renderers in place of the original.
 
-LTCGI's controller lights the renderers whose material has the toggle on; a screen set to light only listed renderers needs them on its list, as any other renderer would. If you set it from a script, set the `_VRSL_LTCGI` float to 1 and enable the `_VRSL_LTCGI` keyword as well: ticking the box in the inspector does both, but setting the float alone leaves the shader drawing without LTCGI while LTCGI lights the renderer.
+LTCGI's controller lights the renderers whose material has the toggle on; a screen set to light only listed renderers needs them on its list, as any other renderer would. Ticking the box in the inspector sets the `_VRSL_LTCGI` float and turns on the `_VRSL_LTCGI` keyword. A script has to do both. With the float alone, LTCGI lights the renderer but the shader draws without LTCGI, so the body gets none of the screen's light.
 
-Each body adds LTCGI's work for every screen to its pixels, so keep it to the fixtures near a screen, and measure before turning it on for Quest.
+Each lit body runs LTCGI's work for every screen on its pixels. On desktop, a club with nine screens measured no difference in frame time with its bodies lit. Quest hasn't been measured, so leave it off there until you've checked the frame time.
 
 ## Switching fixtures on and off at runtime
 
