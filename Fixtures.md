@@ -63,6 +63,20 @@ Every discoball in a scene throws the same pattern, `discoballCubemap` on the ma
 
 The ball turns with its dots, about the fixture's up axis at the same speed, while the world runs. It is the fixture's `lensTransform`, shown as **Ball** in the inspector's Discoball section, and the prefabs set it to their sphere. On a discoball of your own, set it to the mesh that should turn; left empty, the ball stays still while the dots go on turning, from the fixture's own position. The prefabs' sphere is a mirror, so what it shows comes from the world's reflection probes: bake or place one around it, or it reads dark.
 
+## Lighting fixture bodies with LTCGI screens
+
+With [LTCGI](https://github.com/PiMaker/ltcgi) in the project, a video wall can light the fixtures' housings as it lights the room. The par, blinder, flasher and light bar bodies and the spot and wash mover bodies take it; the multi-channel bar, the 6x4 strobe and the AudioLink bodies don't. It's off by default, and a project without LTCGI needs nothing.
+
+To switch it on, leave the package's materials alone and make your own:
+
+1. In the Project window, right-click the fixture's body material in the package (for example `VRSL-ParLight-FixtureMat-Horizontal` under `Runtime/Materials/Lights/DMX/`) and choose **Create > Material Variant**, saving it in your own `Assets` folder.
+2. On the variant, tick **Lit by LTCGI Screens**. It's the variant's only change, so anything the package changes on the original later still reaches it.
+3. Put the variant on your fixtures' body renderers in place of the original.
+
+LTCGI's controller lights the renderers whose material has the toggle on; a screen set to light only listed renderers needs them on its list, as any other renderer would. If you set it from a script, set the `_VRSL_LTCGI` float to 1 and enable the `_VRSL_LTCGI` keyword as well: ticking the box in the inspector does both, but setting the float alone leaves the shader drawing without LTCGI while LTCGI lights the renderer.
+
+Each body adds LTCGI's work for every screen to its pixels, so keep it to the fixtures near a screen, and measure before turning it on for Quest.
+
 ## Switching fixtures on and off at runtime
 
 The manager follows its realtime fixtures by itself. Switch a fixture's GameObject, or anything above it, off or on while the world runs, or spawn a fixture prefab, and its light and beam go or come back by the next frame. Switching off the fixture's component (`VRSLDMXRealtimeLight` or `VRSLAudioLinkRealtimeLight`) stops its light and beam too, but its body keeps glowing with the show; switch the GameObject off to hide the whole fixture. However many fixtures switch in one frame, the manager collects them once, so hiding a whole room at a time is fine. `RefreshFixtures()` is still there and does no harm, but nothing needs to call it.
