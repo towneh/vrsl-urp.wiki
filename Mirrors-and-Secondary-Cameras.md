@@ -23,6 +23,10 @@ Whatever the policy says, VRSL never renders into reflection probes, editor prev
 
 A stream camera or a spectator view renders into a texture but is not a mirror. Registering it with `VRSLCameraFilter.RegisterMainView(camera)` lights it in full at the scene's level whatever the policy says, and unregistering it when it goes away puts the policy back in charge.
 
+## Lens flares under `Skip`
+
+A lens flare hides behind whatever stands in front of it by reading the camera's depth texture. Under `Match`, `Reduced` and `SurfaceOnly`, VRSL's own passes ask URP for that depth. Under `Skip` nothing does, so the flares in that camera only show when your URP asset has **Depth Texture** on and the renderer's **Depth Texture Mode** is **After Opaques**. With either one set otherwise, they fade out in that camera. Set both, or give a mirror that should show flares one of the other values.
+
 ## Choosing
 
 `Reduced`, the default, is a reasonable place to start. If mirrors are still the largest cost in **Analyse This Scene**, try `SurfaceOnly`: the room still looks lit in the mirror, and the beams are the part people tend to notice least there. `Match` suits a mirror that is part of the look, and `Skip` suits one that never sees the rig.
