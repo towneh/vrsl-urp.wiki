@@ -53,13 +53,44 @@ Where the values come from, as a video grid or as bytes, is in [[DMX Sources]].
 
 Set `enableAudioLink` off to hold a fixture at full output regardless of the music. That is how a static fixture lives in an AudioLink scene.
 
-## Gobos
+## The gobo wheel
 
-Both managers hold a gobo wheel, a list of textures packed into one array. A DMX fixture selects a slot from its gobo channel. An AudioLink fixture selects one with `goboIndex`, where 1 is an open beam. `goboSpinSpeed` rotates it, negative for the other direction. A new manager loads the stock wheel automatically.
+A gobo wheel is an asset listing the gobos your moving lights can project, slot 1 first. Every light in the scene uses one wheel: the managers link it from their **Gobo Wheel** field, and a gobo you add is there for DMX and AudioLink lights alike.
+
+**Using the default.** The package ships a wheel with upstream VRSL's eight gobos in their usual order (Default, an open beam, then 5PointStar, 8PointStar, ApolloOrb, Spiral, Sticks, Swooshes and Triangles) and the Club Orion logo in slot 9. The manager prefabs link it, so a new scene needs nothing.
+
+**How lights choose a slot.** A DMX light chooses from the first eight with its gobo channel, on upstream's ranges:
+
+| Slot | DMX values |
+|---|---|
+| 1 | 0–44 |
+| 2 | 45–74 |
+| 3 | 75–104 |
+| 4 | 105–134 |
+| 5 | 135–164 |
+| 6 | 165–194 |
+| 7 | 195–224 |
+| 8 | 225–255 |
+
+A value exactly on the edge between two ranges (45, 75 and so on) may land on either; programme to the middle of a range. Slots past eight are for AudioLink lights, which pick any slot with `goboIndex` (1 for the first). `goboSpinSpeed` turns the gobo at 20° a second per unit, negative for the other way.
+
+**Making your own.** Open **VRSL → URP → Gobo Wheel**. It shows which gobos each manager in the open scenes uses. From there:
+
+- **Make an editable copy of the default…** puts a copy in your project, ready to add gobos to. The package's own wheel can't be edited, since it updates with the package.
+- **New wheel…** starts one from upstream's eight.
+- **Make a wheel from *manager*'s own gobos…** appears for a manager that keeps its own list.
+- The slot list shows each gobo's thumbnail, name and DMX range; drag to reorder, and use + and − to add and remove. A gobo you add after slot 8 reads *AudioLink only*.
+- **Use this wheel for every manager in the open scenes** links it from both managers at once. Undo puts them back.
+
+Gobos are stored at the size of the largest one, so keep them all the same size: one 2048 gobo among 1024 ones makes every slot four times the memory, and the window names it when that happens. More slots cost memory, not frame time.
+
+**Scenes made before gobo wheels.** A manager whose own gobo list isn't upstream's eight keeps using that list: the first time the editor looks at it, the default wheel comes off it and the Console says how to turn the list into a wheel. A manager holding upstream's eight takes the default wheel and gains slot 9. A manager with its Gobo Wheel empty always uses its own list, which is also what a world built before gobo wheels does.
+
+**Both managers in one scene.** With a different wheel on each, the DMX manager's is the one every light uses (DMX shows are programmed against it), unless it has no gobos at all. The managers' inspectors and the window say so; link the same wheel from both to make it what you see.
 
 ## The discoball's dots and ball
 
-Every discoball in a scene throws the same pattern, `discoballCubemap` on the manager. The shipped prefabs carry the stock mirror-ball cubemap; any cubemap works, and a coloured one tints its dots. With no cubemap assigned a discoball lights as a plain point light. The prefabs are `VRSL-DMX-Discoball-1CH` and `VRSL-AudioLink-Discoball`.
+Every discoball in a scene throws the same pattern, `discoballCubemap` on the manager. With both managers in a scene it's the DMX manager's, or the AudioLink manager's when the DMX one has none. The shipped prefabs carry the stock mirror-ball cubemap; any cubemap works, and a coloured one tints its dots. With no cubemap assigned a discoball lights as a plain point light. The prefabs are `VRSL-DMX-Discoball-1CH` and `VRSL-AudioLink-Discoball`.
 
 The ball turns with its dots, about the fixture's up axis at the same speed, while the world runs. It is the fixture's `lensTransform`, shown as **Ball** in the inspector's Discoball section, and the prefabs set it to their sphere. On a discoball of your own, set it to the mesh that should turn; left empty, the ball stays still while the dots go on turning, from the fixture's own position. The prefabs' sphere is a mirror, so what it shows comes from the world's reflection probes: bake or place one around it, or it reads dark.
 

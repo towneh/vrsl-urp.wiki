@@ -46,7 +46,8 @@ The remainder of this document describes the per-fixture fields exposed in the i
 | `lightingShader` | `Hidden/VRSL-URP/DeferredLighting` |
 | `surfacePropertiesShader` | `Hidden/VRSL-URP/SurfaceProperties`. Drives the albedo / smoothness / metallic prepass. Leave empty to light every surface as a neutral mid-grey dielectric. |
 | `volumetricShader` | `Hidden/VRSL-URP/VolumetricLighting` |
-| `goboTextures` | Optional `Texture2D[]` packed into a shared `Texture2DArray`; DMX channel +11 selects the slot. |
+| `goboWheel` | The scene's **Gobo Wheel** asset, the default wheel on the prefab. DMX channel +11 chooses from its first eight slots. Empty, the manager uses `goboTextures`. See [[Fixtures]]. |
+| `goboTextures` | This manager's own gobos, used when `goboWheel` is empty. Worlds built before gobo wheels keep their gobos here. |
 | `discoballCubemap` | The dot pattern every `Discoball` fixture throws. The prefab carries the stock mirror-ball cubemap; empty means a discoball lights as a plain point light. |
 
 On enable, under a grid input, the manager publishes its layout's CRTs as the `_VRSLU_DMX*` globals the fixture bodies sample, and the layout as `_VRSLU_DMXGridLayout`, so no control panel is needed. It switches that layout's CRTs to Realtime and stops any other layout's left running; under Stream data it publishes black in their place and stops them all. It puts every update mode back when it lets go, so Play mode leaves the package's CRT assets as it found them. `disableStrobe` is published as `_VRSLU_StrobeDisabled`, which the strobe output decode reads, so holding strobe open reaches the fixture bodies on every layout as well as the cast light.
@@ -62,7 +63,8 @@ A manager saved with its five grid textures as separate fields is moved onto a G
 | `lightingShader` | `Hidden/VRSL-URP/DeferredLighting` |
 | `surfacePropertiesShader` | `Hidden/VRSL-URP/SurfaceProperties`. Drives the albedo / smoothness / metallic prepass. Leave empty to light every surface as a neutral mid-grey dielectric. |
 | `volumetricShader` | `Hidden/VRSL-URP/VolumetricLighting` |
-| `goboTextures` | Optional `Texture2D[]` for the shared gobo wheel. |
+| `goboWheel` | The scene's **Gobo Wheel** asset, as on the DMX manager; with both managers in a scene the DMX manager's wheel is used. |
+| `goboTextures` | This manager's own gobos, used when `goboWheel` is empty. |
 | `discoballCubemap` | The dot pattern every `Discoball` fixture throws, as on the DMX manager. |
 | `samplingTexture` | Optional `Texture2D` or `RenderTexture` sampled by every fixture in `ColorTexture` / `ColorTextureTraditional` color modes. Per-fixture `textureSamplingCoordinates` UVs pick the colour. Leave empty when no fixtures use those modes. |
 
@@ -202,8 +204,8 @@ With `use5ChannelMode` enabled this collapses to the 5-channel static form (dimm
 | `colorMode` | `Emission` (fixed `emissionColor`), `ThemeColor0–3`, `ColorChord`, `ColorTexture` (modern, HSV-normalised), `ColorTextureTraditional` (raw sample). |
 | `emissionColor` | Active when `colorMode == Emission`. Author in HDR for bright fixtures. |
 | `textureSamplingCoordinates` | Active in the `ColorTexture` modes: the UV in the manager's `samplingTexture` (AudioLink's own texture when that is empty) to read the colour from. |
-| `goboIndex` | Selects a slot in the manager's shared gobo wheel, from 1 (1 = open beam, 2–8 = shaped gobos). |
-| `goboSpinSpeed` | Rotation speed for the projected gobo (negative = anticlockwise, positive = clockwise). |
+| `goboIndex` | Selects a slot on the scene's gobo wheel, from 1. On the default wheel 1 is an open beam, 2–8 upstream's shaped gobos and 9 the Club Orion logo; a slot past the end shows the last one. |
+| `goboSpinSpeed` | How fast the projected gobo turns: 20° a second per unit, positive clockwise, negative anticlockwise. |
 | `panTransform` | Transform rotated on Y for pan. Its world position becomes the light origin. |
 | `tiltTransform` | Transform rotated on X for tilt. Its world forward becomes the light direction. |
 | `targetToFollow` | Optional aim target. When set, the fixture's tilt transform tracks this object from Start; call `ApplyTargetToFollow()` after changing it later. |

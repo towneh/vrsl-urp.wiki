@@ -280,7 +280,7 @@ Same shape, but direction comes pre-supplied in the config (no Rodrigues), and t
 - ColorTexture (mode 6) samples the manager's `samplingTexture` (AudioLink's texture when it has none) at `textureSamplingCoordinates`, converts RGB → HSV, sets V = 1, converts back so any non-black pixel emits at full brightness
 - ColorTexture (mode 7) returns the raw sampled pixel
 
-Gobo spin is integrated on the GPU each frame (a discoball turns at its own rate in degrees per second instead): `spinPhase = fmod(spinSpeed × _VRSLTime × -π/9, 2π)`. The negative sign and π/9 factor match the original VRSL's volumetric cone rotation rate; `fmod` keeps the phase bounded so `sin`/`cos` in the surface pass do not lose precision over long sessions.
+Gobo spin is integrated on the GPU each frame (a discoball turns at its own rate in degrees per second instead): `spinPhase = fmod(spinSpeed × _VRSLTime × -π/9, 2π)`: 20° a second per unit of spin speed, two thirds of the original VRSL's projection shader (30° a second), and negative to turn the way its volumetric cone does. `fmod` keeps the phase bounded so `sin`/`cos` in the surface pass do not lose precision over long sessions.
 
 ---
 
@@ -591,7 +591,7 @@ Unity 6 requirements for contributors:
 
 - Raster passes that call `cmd.SetGlobalBuffer` / `cmd.SetGlobalInteger` / `cmd.SetGlobalTexture` must declare `builder.AllowGlobalStateModification(true)` before `SetRenderFunc`, or Unity throws `InvalidOperationException: Modifying global state from this command buffer is not allowed`.
 - `ConfigureInput` is called on each pass instance before `EnqueuePass`; for the runtime-injection path this happens inside the manager's `beginCameraRendering` callback per camera. URP reads the flags during enqueue and schedules the depth-texture copy and depth-normals prepass automatically.
-- `Texture2DArray` resources (the gobo wheel) are bound via `Shader.SetGlobalTexture` in the manager's per-camera callback rather than inside the render graph itself, since the graph only accepts `TextureHandle`.
+- The scene-wide resources, the gobo wheel (a `Texture2DArray`), the disco ball cubemap and its bound flag, and the beam noise volume, are built once for the scene and bound by `VRSLSceneResources` with `Shader.SetGlobalTexture` outside the render graph, when they change rather than per camera. Render Graph clears only the globals it published, so these hold across every camera and reach shaders outside VRSL's passes. No manager's camera callback binds them, so neither manager can bind over the other's. The managers join on taking ownership and the last to leave releases them; with both in a scene, the DMX manager's wheel and cubemap win.
 
 ---
 
@@ -640,7 +640,6 @@ including under XR, where the swapchain is handled outside the camera.
 - **No light-perspective shadows in volume.** On-screen occluders silhouette out of the cone correctly; off-screen occluders (an avatar in the beam viewed from the side) do not cast a darkened wedge through the rest of the volume.
 - **Transparent geometry is not illuminated.** The additive surface and volumetric passes run after opaques; haze, glass, and water materials do not receive contribution.
 - **Realtime lights don't read nine-universe grids.** The compute reads the standard and Legacy layouts only; shader-driven fixtures with **Nine Universe Mode** on do read them.
-- **DMX and AudioLink simultaneously on the same camera write the same `_VRSLLights` global**: the last-scheduled pass wins.
 
 ---
 
@@ -659,6 +658,8 @@ including under XR, where the swapchain is handled outside the camera.
 | `Runtime/Scripts/VRSLLightPaths.cs` | Towneh.VRSL.URP | The light paths (DMX, and AudioLink where installed) and the internal interfaces the package's tools reach the managers through |
 | `Runtime/Scripts/VRSLCameraFilter.cs` | Towneh.VRSL.URP | Per-camera inject/skip decision (see Camera Selection) |
 | `Runtime/Scripts/VRSLGoboWheel.cs` | Towneh.VRSL.URP | Gobo slice packing into the `_VRSLGobos` array |
+| `Runtime/Scripts/VRSLGoboWheelAsset.cs` | Towneh.VRSL.URP | The gobo wheel asset, and the DMX range of each slot |
+| `Runtime/Scripts/VRSLSceneResources.cs` | Towneh.VRSL.URP | The scene's gobo wheel, disco ball cubemap and beam noise, built once and bound as globals for both managers |
 | `Runtime/Scripts/VRSLDiagnostics.cs` | Towneh.VRSL.URP | Runtime state readout — fixture counts, tile occupancy, pass activity |
 | `Runtime/Scripts/VRSLTrussDmx.cs` | Towneh.VRSL.URP | Decoder for the Truss DMX record (SEI user data) into channel-source blocks; verifies CRC and framing |
 | `Runtime/Integrations/Basis/BasisVideoToVRSLDMX.cs` | Towneh.VRSL.URP.Basis | Feeds the DMX decode chain from a `BasisMediaPlayer` stream |
