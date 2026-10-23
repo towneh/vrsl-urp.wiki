@@ -135,6 +135,7 @@ These fields appear on both `VRSLDMXRealtimeLight` and `VRSLAudioLinkRealtimeLig
 | `fixtureType` | `MoverSpotlight`, `MoverWashlight`, `StaticBlinder`, `StaticParLight`, `StaticPointLight` (DMX only), `Discoball`, `Custom`. Drives inspector field visibility and sets the wash-vs-spot inner-cone ratio (wash 0.65 = flat-bright with long feather; spot/static 0.5 = falloff over the outer half). `StaticPointLight` emits omnidirectionally: the manager forces point mode for it and the inspector hides the spot, cone, pan/tilt, and gobo fields. `Discoball` is a point light whose dots come from the manager's cubemap; see [Fixtures](Fixtures). |
 | `maxIntensity` | Output at full DMX / full amplitude, on the same scale as a URP spot light's **Intensity** value. A fixture at full output with Final and Global Intensity at 1 matches a URP spot set to the same number, so you can calibrate against a reference light instead of by eye. |
 | `range` | Attenuation range in metres. |
+| `lightZone` | The Light Zone the light stays inside, shown as **Zone**: it lights only what is inside the zone's boxes. Empty takes the nearest Light Zone above the fixture in the hierarchy, or none. See [Fixtures](Fixtures#keeping-light-in-a-room-light-zones). |
 | `spotAngle` (AudioLink) / `minSpotAngle` & `maxSpotAngle` (DMX) | Outer cone angle in degrees. DMX channel +4 lerps between min and max. |
 | `isPointLight` | Emit as a point light instead of a spot. |
 | `emitterDepth` | (m) Pushes the cone apex back along the light direction so the cone arrives at the lens with finite radius `emitterDepth × tan(halfAngle)`. Default 0 reproduces a point source. As a starting point: an LED-bar fixture with a 30° outer half-angle reads well at `emitterDepth ≈ 0.3–0.5 m`. |
@@ -238,7 +239,15 @@ fixture.ApplyAddress();
 
 // DMX: after changing any other fixture config field
 VRSL_DMXURPLightManager.Instance.MarkConfigDirty();
+
+// Either kind: keep a fixture inside another light zone, or null for the one above it
+fixture.SetZone(zone);
+
+// After a script moves or resizes one of a zone's boxes on its own
+zone.Refresh();
 ```
+
+A **Light Zone** (`VRSLLightZone`) has no fields: its boxes are the **Light Zone Box** components (`VRSLLightZoneBox`) on its GameObject and children, each with a `center` and `size` in its own local space, turned and scaled with its transform.
 
 Fixtures switched on or off, added or removed, need no call: both managers follow them by the next frame. A realtime fixture whose component is switched off casts no light, and its body keeps glowing with the show. `RefreshFixtures()` on either manager still works and is never needed.
 

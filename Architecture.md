@@ -310,7 +310,19 @@ That gives the diffuse albedo term (a lit red carpet stays red instead of washin
 
 Where the prepass wrote nothing, whether that is geometry drawn by a shader with no forward LightMode tag or a scene running without `surfacePropertiesShader` assigned, the shader falls back to a mid-grey dielectric so those surfaces still respond to light. The lighting pass pushes `_VRSLSurfaceDataValid` so that case is explicit rather than depending on what an unbound texture slot resolves to, which differs by graphics API.
 
-Shadowing is still absent, so a fixture lights every surface in range regardless of occluders. See *Known Limitations*.
+Shadowing is still absent, so a fixture lights every surface in range regardless of occluders. See *Known Limitations*. A light zone limits where a light reaches instead (below).
+
+### Light zones
+
+A light zone is a set of oriented boxes, the union of the Light Zone Boxes under a Light Zone. One registry owns them: zones join it when switched on and keep their slot while on, and it builds every box into one structured buffer, `_VRSLZones`, of a header per zone (first box, box count) followed by each box's world-to-box transform, three rows mapping a point inside the box into the unit cube. It is rebuilt at most once a frame, from the scene resources' prepare point before either manager records anything, and only when something changed: a zone came or went, a zone's transform moved, or a box was switched, edited or animated. It is bound with `Shader.SetGlobalBuffer` outside the render graph, so it holds across cameras and reaches shaders outside VRSL's passes. With no zone on, a one-element fallback is bound, since D3D12 and Vulkan skip a draw whose declared buffer is unbound.
+
+Each light carries its zone in the same float as its type and gobo: the light's zone slot plus one, times 1024, above the gobo (an unzoned light carries 0 there). The managers' fixture configs pass it to the light-update computes. An unzoned light's packed value is under 1024, so telling the two apart is one compare.
+
+In the surface pass the test runs only for a light that already reaches the pixel, before the gobo fetch: the reconstructed world position against each of the zone's boxes, any one containing it. In the raymarch, a zoned light's span (already narrowed to its range and cone) is clipped to the ray's first entry into the zone and its last exit, slab-testing each box. A zone of one box is entered and left once, so that span is exactly its inside. With more than one, the ray can leave and re-enter, and the march tests each sample; overlapping boxes count once. The zoned march is its own copy, so an unzoned light runs the march it always did after the one compare.
+
+The tile cull doesn't use zones. A tile's frustum spans the camera's whole depth, so a tile showing the room beyond a wall also holds the room in front of it, and its light list would barely shrink.
+
+A zone is authored, not detected. A box face inside a wall lights the wall's near face and not what lies beyond. This holds as long as the face sits further inside the wall than the error in the position the pass rebuilds from depth. On desktop that error is a fraction of a millimetre at the distances a club is viewed from: walls 1 cm thick with the face half way through hold from 20 m, and the guidance is to keep walls at least that thick. Nothing inside a zone blocks light.
 
 ### Intensity scale
 
@@ -635,7 +647,7 @@ including under XR, where the swapchain is handled outside the camera.
 
 ## Known Limitations
 
-- **No shadow casting beyond the near field.** This pipeline bypasses Unity's `Light` component to avoid the per-light shadow atlas cost, so a fixture lights every surface within range regardless of what stands between them. Screen-space contact shadows (see above) cover the near field off the depth buffer, but only for geometry the camera can see and only within the trace distance: a wall across the room still does not block a beam.
+- **No shadow casting beyond the near field.** This pipeline bypasses Unity's `Light` component to avoid the per-light shadow atlas cost, so a fixture lights every surface within range regardless of what stands between them. Screen-space contact shadows (see above) cover the near field off the depth buffer, but only for geometry the camera can see and only within the trace distance: a wall across the room does not block an unzoned beam. A light zone keeps a light inside its boxes; nothing inside the zone blocks it.
 - **No ambient occlusion term** in the surface response. The BRDF runs against albedo, smoothness and metallic only.
 - **No light-perspective shadows in volume.** On-screen occluders silhouette out of the cone correctly; off-screen occluders (an avatar in the beam viewed from the side) do not cast a darkened wedge through the rest of the volume.
 - **Transparent geometry is not illuminated.** The additive surface and volumetric passes run after opaques; haze, glass, and water materials do not receive contribution.

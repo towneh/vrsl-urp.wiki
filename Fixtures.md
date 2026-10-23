@@ -94,6 +94,26 @@ Every discoball in a scene throws the same pattern, `discoballCubemap` on the ma
 
 The ball turns with its dots, about the fixture's up axis at the same speed, while the world runs. It is the fixture's `lensTransform`, shown as **Ball** in the inspector's Discoball section, and the prefabs set it to their sphere. On a discoball of your own, set it to the mesh that should turn; left empty, the ball stays still while the dots go on turning, from the fixture's own position. The prefabs' sphere is a mirror, so what it shows comes from the world's reflection probes: bake or place one around it, or it reads dark.
 
+## Keeping light in a room: light zones
+
+Realtime light goes through walls. Nothing renders the scene from a fixture's point of view, so a spot aimed at a wall also lights whatever is behind it, beams included. A light zone stops that: its boxes mark the space a light may reach, and a light in the zone lights nothing outside them.
+
+To set one up:
+
+1. Add **VRSL → Light Zone** to an empty GameObject. It starts with one box, drawn as an orange wire box in the scene view.
+2. Size and place the box to fill the room. Put each face that should stop the light **inside** the wall, not on its surface: half way through is right, and a wall 1 cm thick is enough. A face left on the surface lights some of the wall and not the rest.
+3. For a room that isn't a box, add more **Light Zone Box** components on children of the zone. The zone is everything inside any of its boxes, so an L-shaped room is two boxes, and they can overlap.
+4. Put the fixtures in the zone. Set **Zone** on each fixture, or put the zone on a GameObject above the rig: a fixture with no zone set takes the nearest one above it in the hierarchy. The fixture's inspector says which zone it ends up in.
+
+Worth knowing:
+
+- **Nothing inside a zone blocks light.** A pillar, a DJ booth or an avatar between a fixture and the wall behind it still lets the light through to the wall. The zone only stops light leaving the space.
+- A zone limits the light a fixture casts: surface light, beams, the disco ball's dots on surfaces and in the haze, and gobos. The fixture's own lens flare and body glow aren't limited.
+- A fixture is in one zone at a time. Fixtures that should share some spaces but not others take a zone each, with copies of the boxes they share.
+- A zone switched off stops limiting its lights, and they light as if they had none. A zone that is on with every box switched off keeps its lights dark.
+- A room that changes (a partition raised, a ceiling lowered) is boxes switched on and off. Moving the zone, switching boxes and animating a box's size are picked up by themselves, and so are edits made in the editor in Play mode. A script that moves or resizes one box on its own calls `Refresh()` on the zone afterwards. `SetZone()` on a fixture moves it to another zone while the world runs, and works from a UnityEvent.
+- A scene with no zones costs what it did before. A zoned light costs a box test on each pixel it lights, and its beams are marched only across the part of the view inside its zone, which is often shorter.
+
 ## Lighting fixture bodies with LTCGI screens
 
 With [LTCGI](https://github.com/PiMaker/ltcgi) 1.7.4 or newer in the project, a video wall can light the fixtures' housings as it lights the room. The par, blinder, flasher and light bar bodies and the spot and wash mover bodies take it; the multi-channel bar, the 6x4 strobe and the AudioLink bodies don't. It's off by default, and a project without LTCGI needs nothing.
