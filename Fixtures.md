@@ -111,7 +111,7 @@ Worth knowing:
 - A zone limits the light a fixture casts: surface light, beams, the disco ball's dots on surfaces and in the haze, and gobos. The fixture's own lens flare and body glow aren't limited.
 - A fixture is in one zone at a time. Fixtures that should share some spaces but not others take a zone each, with copies of the boxes they share.
 - A zone switched off stops limiting its lights, and they light as if they had none. A zone that is on with every box switched off keeps its lights dark.
-- A room that changes (a partition raised, a ceiling lowered) is boxes switched on and off. Moving the zone, switching boxes and animating a box's size are picked up by themselves, and so are edits made in the editor in Play mode. A script that moves or resizes one box on its own calls `Refresh()` on the zone afterwards. `SetZone()` on a fixture moves it to another zone while the world runs, and works from a UnityEvent.
+- A room that changes (a partition raised, a ceiling lowered) is boxes switched on and off. Moving the zone, switching boxes, animating a box's size and moving a box or a rig in or out of a zone are picked up by themselves, and so are edits made in the editor in Play mode. A script that moves or resizes one box on its own calls `Refresh()` on the zone afterwards. `SetZone()` on a fixture moves it to another zone while the world runs, and works from a UnityEvent.
 - A scene with no zones costs what it did before. A zoned light costs a box test on each pixel it lights, and its beams are marched only across the part of the view inside its zone, which is often shorter.
 
 ## Lighting fixture bodies with LTCGI screens
