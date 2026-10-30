@@ -143,6 +143,7 @@ These fields appear on both `VRSLDMXRealtimeLight` and `VRSLAudioLinkRealtimeLig
 | `enablePanTilt` | Enable for moving-head fixtures. DMX movers take pan and tilt from the desk and rotate on the GPU. AudioLink movers read `tiltTransform`'s direction each frame, so animate those transforms. |
 | `discoballSpinSpeed` | How fast a discoball's ball and dots turn, in degrees per second; negative turns the other way. |
 | `discoballBeams` | Draw a discoball's dots in the haze as well as on surfaces, at a cubemap fetch per raymarch step across its range. Off by default. |
+| `beams` (**Beam In The Haze**) | Draw the light's beam in the haze. On by default. Off, the light still lights surfaces and projects its gobo, and the beam pass skips it, so it costs nothing there. Handy for a light standing in for a projector, where a cone hanging in the air from a fixture nobody can see gives it away. A discoball ignores it and follows `discoballBeams`. Set it from a script through `Beams`. |
 
 ---
 
@@ -238,6 +239,9 @@ fixture.ApplyAddress();
 
 // DMX: after changing any other fixture config field
 VRSL_DMXURPLightManager.Instance.MarkConfigDirty();
+
+// Either kind: leave a light's beam out of the haze, from the next frame. No other call needed.
+light.Beams = false;
 ```
 
 Fixtures switched on or off, added or removed, need no call: both managers follow them by the next frame. A realtime fixture whose component is switched off casts no light, and its body keeps glowing with the show. `RefreshFixtures()` on either manager still works and is never needed.
