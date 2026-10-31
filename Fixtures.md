@@ -79,10 +79,12 @@ A value exactly on the edge between two ranges (45, 75 and so on) may land on ei
 - **Make an editable copy of the default…** puts a copy in your project, ready to add gobos to. The package's own wheel can't be edited, since it updates with the package.
 - **New wheel…** starts one from upstream's eight.
 - **Make a wheel from *manager*'s own gobos…** appears for a manager that keeps its own list.
-- The slot list shows each gobo's thumbnail, name and DMX range; drag to reorder, and use + and − to add and remove. A gobo you add after slot 8 reads *AudioLink only*.
+- The slot list shows each gobo's thumbnail, name and DMX range; drag to reorder, and use + and − to add and remove. A gobo you add after slot 8 reads *AudioLink only*. **In colour** beside a gobo makes it project in its own colours (see below).
 - **Use this wheel for every manager in the open scenes** links it from both managers at once. Undo puts them back.
 
 Gobos are stored at the size of the largest one, so keep them all the same size: one 2048 gobo among 1024 ones makes every slot four times the memory, and the window names it when that happens. More slots cost memory, not frame time.
+
+**Gobos in colour.** A gobo normally projects as a grey mask: white passes the light, black blocks it, and only its red channel counts. Tick **In colour** beside a gobo and it projects in its own colours instead, tinted by the light, so a white light shows a coloured logo as drawn and a red light shows only its red parts. The beam takes the colour too, as light through coloured glass does. To make one, draw the image in colour on black, or on transparency (transparent parts pass no light), and import it as an ordinary colour texture. A texture with a single channel has no colour to keep, so its toggle stays off. Colour is set on a wheel: a manager using its own gobo list projects every gobo grey, so make a wheel from the list first. A wheel with gobos in colour takes the same memory as one without.
 
 **Scenes made before gobo wheels.** A manager whose own gobo list isn't upstream's eight keeps using that list: the first time the editor looks at it, the default wheel comes off it and the Console says how to turn the list into a wheel. A manager holding upstream's eight takes the default wheel and gains slot 9. A manager with its Gobo Wheel empty always uses its own list, which is also what a world built before gobo wheels does.
 
