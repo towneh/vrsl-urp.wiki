@@ -45,9 +45,8 @@ BasisMediaPlayer ──OnUserDataReceived──▶ BasisUserDataToVRSLDMX ──
 
 ### Setting it up
 
-Needs `com.basis.mediaplayer` in the project. `com.cnlohr.cilbox` is optional: with
-it the components are `[Cilboxable]` and can be used from sandboxed world scripts;
-without it they are plain components for a scene-owned player.
+Needs `com.basis.mediaplayer` in the project. The components are plain components
+for a scene-owned player; they don't run as Cilbox scripts.
 
 1. A `BasisMediaPlayer` showing the stream, set up as for any other source.
 2. `BasisUserDataToVRSLDMX` (menu: *VRSL → URP → DMX Config → Add Basis DMX Record
