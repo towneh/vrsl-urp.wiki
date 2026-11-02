@@ -156,7 +156,7 @@ These fields appear on both `VRSLDMXRealtimeLight` and `VRSLAudioLinkRealtimeLig
 | `enableDMXChannels` | Enable DMX control. |
 | `dmxChannel` / `dmxUniverse` | Industry-standard channel and Artnet universe (1-based). |
 | `useLegacySectorMode` / `sector` | Legacy sector addressing for older patches. Sector 0 = channels 1–13, sector 1 = 14–26, etc. |
-| `alternateSector` / `alternateDmxChannel` / `alternateDmxUniverse` / `alternateInvertPan` (**Alternate Address**) | A second address for a rig patched two ways, read in the same addressing mode as the first, with its own pan inversion. **Use Alternate Address** moves the fixture there; off, it's back on its usual address. Set it from a script through `UseAlternateAddress`. `VRSLDMXStatic` has the same fields. |
+| `alternateSector` / `alternateDmxChannel` / `alternateDmxUniverse` / `alternateInvertPan` (**Alternate Address**) | A second address, the fixture's place in a second patch (what Club Orion and older VRSL worlds call the secondary DMX), read in the same addressing mode as the first, with its own pan inversion. **Use Alternate Address** moves the fixture there; off, it's back on its usual address. Set it from a script through `UseAlternateAddress`. `VRSLDMXStatic` has the same fields. |
 | `enableFineChannels` | 16-bit pan/tilt via the +1 / +3 channels. |
 | `use5ChannelMode` | Read DMX using the compressed 5-channel static layout (intensity +0, RGB +1/2/3, strobe +4) instead of the standard 13-channel layout. For fixtures patched 5 channels apart. Match this to the channel mode of the fixture-body surface shader so surface and light read the same data; the stock 5-channel par, blinder and point bar set it. |
 | `enableStrobe` | Allow the DMX strobe channel to gate the light on/off. |
@@ -236,7 +236,7 @@ matches, so check the fixtures with priming on.
 
 ```csharp
 // Settings with a property take effect from the next frame, body included. No other call needed.
-dmxLight.GlobalIntensity = 0.5f;          // and FinalIntensity
+dmxLight.GlobalIntensity = 0.5f;          // see the lists below
 dmxLight.UseAlternateAddress = true;      // VRSLDMXStatic too
 light.Beams = false;                      // either kind
 audioLinkLight.GoboIndex = 3;             // see the list below
@@ -249,9 +249,13 @@ fixture.ApplyAddress();
 VRSL_DMXURPLightManager.Instance.MarkConfigDirty();
 ```
 
+The DMX realtime light's properties are `FinalIntensity`, `GlobalIntensity`, `MaxIntensity`, `Range`, `MinSpotAngle`, `MaxSpotAngle`, `UseAlternateAddress` and `Beams`. Writing one of those fields directly changes nothing on the GPU until something calls `MarkConfigDirty()`, so use the property.
+
 The AudioLink realtime light's properties are `EnableAudioLink`, `Delay`, `BandMultiplier`, `FinalIntensity`, `GlobalIntensity`, `GoboIndex`, `GoboSpinSpeed`, `MaxIntensity`, `SpotAngle`, `Range` and `DiscoballSpinSpeed`. The AudioLink manager reads the fields every frame, so writing a field changes the light, but the body only follows a change made through the property.
 
 A uGUI Slider, Toggle or Dropdown can call any of these setters from its **On Value Changed** list, and a void call such as `ApplyAddress` or `MarkConfigDirty` from a Button or any control. That's how a Basis world script, which can't name a package type, drives a light: it sets the control's value and the listener calls the light. One Toggle with a listener per fixture calling `UseAlternateAddress` switches a whole rig to its second patch.
+
+The control has to send the setter's type: a Slider sends a `float` (even with Whole Numbers on), a Toggle a `bool`, a Dropdown an `int`. So `GoboIndex` and `Delay` take a Dropdown, whose value is the option's position counting from 0: gobos count from 1, so give a gobo Dropdown a placeholder first option and option 1 is gobo 1. A Button can also call an `int` setter with a fixed value, one Button per gobo.
 
 Fixtures switched on or off, added or removed, need no call: both managers follow them by the next frame. A realtime fixture whose component is switched off casts no light, and its body keeps glowing with the show. `RefreshFixtures()` on either manager still works and is never needed.
 
