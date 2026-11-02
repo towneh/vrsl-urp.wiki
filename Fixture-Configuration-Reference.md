@@ -172,7 +172,7 @@ These fields appear on both `VRSLDMXRealtimeLight` and `VRSLAudioLinkRealtimeLig
 | `lightOriginOffset` | World-space offset added to where the light comes from, e.g. (0, -0.5, 0) to drop a ceiling strip's light below it. |
 | `localLightDirection` | The local axis the light shines along. Forward (+Z) by default, as on the movers; up (+Y) for a body whose lens faces local +Y. |
 
-To re-patch a fixture while the world runs, set any of the four address fields from a script and then call `ApplyAddress()` on the fixture. The beam and the fixture body both move to the new address from the next frame. `VRSLDMXStatic` has the same call for shader-driven fixtures. Calling it with the address unchanged changes nothing.
+To re-patch a fixture while the world runs, set any of the four address fields from a script and then call `ApplyAddress()` on the fixture. The beam and the fixture body both move to the new address from the next frame. `VRSLDMXStatic` has the same call for shader-driven fixtures. Calling it with the address unchanged changes nothing. To switch between two fixed addresses, fill in the Alternate Address fields once and set `UseAlternateAddress` instead, which needs no `ApplyAddress()` call; [[Fixtures]] has the how-to under *A second patch*.
 
 The full per-fixture channel layout (offsets relative to `dmxChannel`):
 

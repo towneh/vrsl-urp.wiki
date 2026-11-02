@@ -42,6 +42,12 @@ DMX movers add `enablePanTilt` and the travel, offset and invert settings for ea
 3. Turn off what the fixture does not use. `enableConeWidth` off on pars and blinders stops unrelated traffic on the zoom channel flickering their cone, and `enableStrobe`, `enableGobo` and `enableGoboSpin` follow the same logic.
 4. Open **VRSL → URP → DMX Config → DMX Monitor** in play mode and hover the fixture's cells. The status bar names the fixture patched at each channel and what that channel does for it, so a patch off by one shows up before it costs a rehearsal.
 
+### A second patch
+
+A rig can have a second patch the world switches to, such as a guest desk's layout or a mode where every fixture reads its own spare address. Fill in each fixture's **Alternate Address** (an alternate sector in sector mode, or an alternate channel and universe) and **Alternate Invert Pan** if pan should run the other way there. Ticking **Use Alternate Address** moves the fixture to it from the next frame; unticking brings it back. Both `VRSLDMXRealtimeLight` and `VRSLDMXStatic` have it.
+
+To switch the whole rig at runtime, set `UseAlternateAddress` on every fixture from a script, or give one uGUI Toggle a listener per fixture calling it, which is how a Basis world script reaches it. The DMX Monitor names each fixture at whichever address it's on.
+
 Where the values come from, as a video grid or as bytes, is in [[DMX Sources]].
 
 ## Setting up an AudioLink fixture
@@ -114,4 +120,4 @@ Each lit body runs LTCGI's work for every screen on its pixels. On desktop, a cl
 
 The manager follows its realtime fixtures by itself. Switch a fixture's GameObject, or anything above it, off or on while the world runs, or spawn a fixture prefab, and its light and beam go or come back by the next frame. Switching off the fixture's component (`VRSLDMXRealtimeLight` or `VRSLAudioLinkRealtimeLight`) stops its light and beam too, but its body keeps glowing with the show; switch the GameObject off to hide the whole fixture. However many fixtures switch in one frame, the manager collects them once, so hiding a whole room at a time is fine. `RefreshFixtures()` is still there and does no harm, but nothing needs to call it.
 
-After you change a DMX fixture's settings by script, call `MarkConfigDirty()`; after you change its address, call `ApplyAddress()` on the fixture. The manager reads AudioLink fixtures every frame, so they need neither.
+A setting with a property, such as `GlobalIntensity`, `Range` or `UseAlternateAddress`, takes effect from the next frame with nothing else to call; the Runtime API section of [[Fixture Configuration Reference]] lists them. After you write a DMX fixture's fields directly, call `MarkConfigDirty()` on the manager; after you change its address fields, call `ApplyAddress()` on the fixture. The manager reads AudioLink fixtures every frame, so their lights need neither, but their bodies only follow a change made through a property.
