@@ -28,7 +28,7 @@ Where the values already arrive as data, a channel source hands them to the mana
 
 To use it:
 
-1. Have a `BasisMediaPlayer` showing the stream, which needs `com.basis.mediaplayer` in the project. The player also has to pass on the stream's user data as it plays. Basis's Rust media player does; the older C player does not, and the source says so in the console once and stays idle.
+1. Have a `BasisMediaPlayer` showing the stream, which needs `com.basis.mediaplayer` in the project. The player also has to pass on the stream's user data as it plays, which Basis's Rust media player does. With the older C player the package's Basis integration doesn't compile.
 2. Select an object and run **VRSL → URP → DMX Config → Add Basis DMX Record Source (SEI)**. It adds the source component and points it at the player on that object or above it.
 3. Set `minimumUniverses` to the size of the show, so the first cue does not have to grow the buffers.
 4. Patch fixtures as usual, bearing in mind that the stream's universe 0 is VRSL's universe 1.
