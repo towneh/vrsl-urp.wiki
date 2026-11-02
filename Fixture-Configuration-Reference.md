@@ -156,13 +156,14 @@ These fields appear on both `VRSLDMXRealtimeLight` and `VRSLAudioLinkRealtimeLig
 | `enableDMXChannels` | Enable DMX control. |
 | `dmxChannel` / `dmxUniverse` | Industry-standard channel and Artnet universe (1-based). |
 | `useLegacySectorMode` / `sector` | Legacy sector addressing for older patches. Sector 0 = channels 1–13, sector 1 = 14–26, etc. |
+| `alternateSector` / `alternateDmxChannel` / `alternateDmxUniverse` / `alternateInvertPan` (**Alternate Address**) | A second address for a rig patched two ways, read in the same addressing mode as the first, with its own pan inversion. **Use Alternate Address** moves the fixture there; off, it's back on its usual address. Set it from a script through `UseAlternateAddress`. `VRSLDMXStatic` has the same fields. |
 | `enableFineChannels` | 16-bit pan/tilt via the +1 / +3 channels. |
 | `use5ChannelMode` | Read DMX using the compressed 5-channel static layout (intensity +0, RGB +1/2/3, strobe +4) instead of the standard 13-channel layout. For fixtures patched 5 channels apart. Match this to the channel mode of the fixture-body surface shader so surface and light read the same data; the stock 5-channel par, blinder and point bar set it. |
 | `enableStrobe` | Allow the DMX strobe channel to gate the light on/off. |
 | `enableConeWidth` | Allow ch+4 (motor speed / zoom) to modulate the cone between `minSpotAngle` and `maxSpotAngle`. Disable on par cans and blinders so unrelated traffic on ch+4 does not flicker their cone width. |
 | `enableGobo` | Allow ch+11 to select gobos. |
 | `enableGoboSpin` | Allow ch+10 to drive gobo spin speed. |
-| `finalIntensity` / `globalIntensity` | User-side intensity caps (0–1). |
+| `finalIntensity` / `globalIntensity` | User-side intensity caps (0–1). Set them while the world runs through `FinalIntensity` and `GlobalIntensity`. |
 | `curveMod` | How the cast light and the body glow ramp with the dimmer: 2 matches the stock body surface, 1 is the gentlest curve. Sent to the body as `_CurveMod` in place of its material's. |
 | `shellEmissionTint` | How brightly the body and flare glow, multiplying the colour the desk sends. The stock pars and blinders use 2, the movers 1. On a discoball it is the colour of the dots. |
 | `maxMinPan` / `maxMinTilt` | Total pan and tilt travel in degrees (±half from centre). |
@@ -234,19 +235,25 @@ matches, so check the fixtures with priming on.
 ## Runtime API
 
 ```csharp
-// DMX: after changing a fixture's address (sector, dmxChannel, dmxUniverse, useLegacySectorMode)
+// Settings with a property take effect from the next frame, body included. No other call needed.
+dmxLight.GlobalIntensity = 0.5f;          // and FinalIntensity
+dmxLight.UseAlternateAddress = true;      // VRSLDMXStatic too
+light.Beams = false;                      // either kind
+audioLinkLight.GoboIndex = 3;             // see the list below
+
+// DMX: after changing a fixture's address fields (sector, dmxChannel, dmxUniverse,
+// useLegacySectorMode, their alternates, invertPan, alternateInvertPan)
 fixture.ApplyAddress();
 
-// DMX: after changing any other fixture config field
+// DMX realtime light: after changing any other config field, or moving the fixture
 VRSL_DMXURPLightManager.Instance.MarkConfigDirty();
-
-// Either kind: leave a light's beam out of the haze, from the next frame. No other call needed.
-light.Beams = false;
 ```
 
-Fixtures switched on or off, added or removed, need no call: both managers follow them by the next frame. A realtime fixture whose component is switched off casts no light, and its body keeps glowing with the show. `RefreshFixtures()` on either manager still works and is never needed.
+The AudioLink realtime light's properties are `EnableAudioLink`, `Delay`, `BandMultiplier`, `FinalIntensity`, `GlobalIntensity`, `GoboIndex`, `GoboSpinSpeed`, `MaxIntensity`, `SpotAngle`, `Range` and `DiscoballSpinSpeed`. The AudioLink manager reads the fields every frame, so writing a field changes the light, but the body only follows a change made through the property.
 
-AudioLink's per-frame fields (`band`, `delay`, `bandMultiplier`, `colorMode`, `emissionColor`, `maxIntensity`, `finalIntensity`, `enableAudioLink`, `goboIndex`, `goboSpinSpeed`) are read every frame and do not require a refresh call.
+A uGUI Slider, Toggle or Dropdown can call any of these setters from its **On Value Changed** list, and a void call such as `ApplyAddress` or `MarkConfigDirty` from a Button or any control. That's how a Basis world script, which can't name a package type, drives a light: it sets the control's value and the listener calls the light. One Toggle with a listener per fixture calling `UseAlternateAddress` switches a whole rig to its second patch.
+
+Fixtures switched on or off, added or removed, need no call: both managers follow them by the next frame. A realtime fixture whose component is switched off casts no light, and its body keeps glowing with the show. `RefreshFixtures()` on either manager still works and is never needed.
 
 ---
 
