@@ -34,10 +34,10 @@ What each control does to what that visitor sees:
 
 | Control | What changes |
 |---|---|
-| **Master/Final Intensity** | The five intensity sliders below at once (not Bloom). At zero the rig is dark and the room is lit by whatever else is in it. |
+| **Master/Final Intensity** | The intensity sliders below at once (not Bloom). The beams and the discoball's spots are light the fixtures cast, so the master dims them through Light Intensity, once; on a panel without a Light Intensity slider it scales them directly. At zero the rig is dark and the room is lit by whatever else is in it. |
 | **Fixture Intensity** | How brightly the fixture bodies and lens flares glow. The light they cast is unaffected, so at zero the room is still lit by fixtures that look switched off. |
 | **Volumetric Intensity** | How strong the beams in the air are. At zero the beams are gone and the light landing on surfaces is untouched. Halfway is half of what the scene was set to, whatever that was. |
-| **Light Intensity** | How much light the fixtures cast on surfaces, avatars and props. The beams dim with it, since they are the same light seen in the haze. Halfway is half of what the scene was set to. |
+| **Light Intensity** | How much light the fixtures cast on surfaces, avatars and props. The beams dim with it, since they are the same light seen in the haze, and so do the moving heads' lenses, more steeply, so they go down together on screen. Halfway is half of what the scene was set to. Set the manager's **Light Intensity** above 1 to leave room to turn the rig up from the panel: at 2, the slider at half is what the fixtures are set to and full is twice that. |
 | **Disco Ball Intensity** | How bright the discoball's spots are. |
 | **Laser Intensity** | How bright the lasers are. |
 | **Bloom Intensity** | The bloom on the scene's example post-processing, where the scene has it. The slider hides itself otherwise. |
