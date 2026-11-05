@@ -164,7 +164,7 @@ These fields appear on both `VRSLDMXRealtimeLight` and `VRSLAudioLinkRealtimeLig
 | `enableGobo` | Allow ch+11 to select gobos. |
 | `enableGoboSpin` | Allow ch+10 to drive gobo spin speed. |
 | `finalIntensity` / `globalIntensity` | User-side intensity caps (0–1). Set them while the world runs through `FinalIntensity` and `GlobalIntensity`. |
-| `curveMod` | How the cast light and the body glow ramp with the dimmer: 2 matches the stock body surface, 1 is the gentlest curve. Sent to the body as `_CurveMod` in place of its material's. |
+| `curveMod` | How the cast light and the body glow ramp with the dimmer: 2 matches the stock body surface, 1 is the gentlest curve. Sent to the body as `_CurveMod` in place of its material's. Near the bottom of the dimmer the output goes by `maxIntensity` ÷ `curveMod`, so raising both by the same factor brightens the top and leaves the dim end where it was; the DMX spot mover prefab ships at 20 and 4 that way. |
 | `shellEmissionTint` | How brightly the body and flare glow, multiplying the colour the desk sends. The stock pars and blinders use 2, the movers 1. On a discoball it is the colour of the dots. |
 | `maxMinPan` / `maxMinTilt` | Total pan and tilt travel in degrees (±half from centre). |
 | `panOffset` / `tiltOffset` | Per-fixture aim offset. |
