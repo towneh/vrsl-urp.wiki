@@ -210,7 +210,7 @@ With `use5ChannelMode` enabled this collapses to the 5-channel static form (dimm
 | `goboSpinSpeed` | How fast the projected gobo turns: 20° a second per unit, positive clockwise, negative anticlockwise. |
 | `panTransform` | Transform rotated on Y for pan. Its world position becomes the light origin. |
 | `tiltTransform` | Transform rotated on X for tilt. Its world forward becomes the light direction. |
-| `targetToFollow` | Optional aim target. When set, the fixture's tilt transform tracks this object from Start; call `ApplyTargetToFollow()` after changing it later. |
+| `targetToFollow` (**Target To Follow**) | What the head aims at, through the Aim Constraint on `tiltTransform`. The shipped movers aim at their own `PanTiltTarget` child; point several at one object to have them track it together. Set in the editor, it's saved into the Aim Constraint, which is what a Basis world keeps (Basis replaces Aim Constraints with its own when a world loads). From a script while the world runs, call `ApplyTargetToFollow()` after changing it: that works in Unity's own builds, but in a Basis world the head keeps the target the world was saved with. Moving the target object moves the beam either way. Empty, the Aim Constraint is left as it is. |
 | `finalIntensity` / `globalIntensity` | User-side intensity caps. |
 
 ### Tuning maxIntensity
